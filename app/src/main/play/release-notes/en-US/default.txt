@@ -1,1 +1,1 @@
-The intro works on small phones and with a big font: the text scrolls and the Next button always stays at the bottom of the screen.
+New in More from n7: Fidget Widgets, live widgets for your home screen.
