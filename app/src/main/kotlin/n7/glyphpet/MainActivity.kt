@@ -54,6 +54,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -174,13 +175,19 @@ class MainActivity : ComponentActivity() {
             N7GlyphTheme {
                 val price by billing.price.collectAsState()
                 val owned by billing.owned.collectAsState()
-                Root(
-                    store = store,
-                    supporterPrice = price,
-                    supporterOwned = owned,
-                    onBuySupporter = { billing.buy(this) },
-                    onActivateToy = ::openGlyphToys,
-                )
+                // Unfolded phones and tablets: one centred column of phone width instead of rows stretched across
+                // the whole screen (Play's large-screen quality bar); the ground colour fills the sides.
+                Box(Modifier.fillMaxSize().background(N7Colors.Ground), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxHeight()) {
+                        Root(
+                            store = store,
+                            supporterPrice = price,
+                            supporterOwned = owned,
+                            onBuySupporter = { billing.buy(this@MainActivity) },
+                            onActivateToy = ::openGlyphToys,
+                        )
+                    }
+                }
             }
         }
     }
@@ -213,6 +220,9 @@ class MainActivity : ComponentActivity() {
 private const val UI_PREFS = "ui"
 private const val KEY_INTRO_SEEN = "intro_seen"
 private const val KEY_TOY_OPENED = "toy_opened"
+
+/** The widest the app gets on an unfolded phone or a tablet: about a big phone. */
+private val MAX_CONTENT_WIDTH = 600.dp
 
 @Composable
 private fun Root(
@@ -249,7 +259,8 @@ private fun Intro(
     glyphPhone: Boolean = hasGlyphToys(LocalContext.current),
     firstStep: Int = 0,
 ) {
-    var step by remember { mutableIntStateOf(firstStep) }
+    // Saveable: rotating, folding or resizing the window must not send the intro back to its first page.
+    var step by rememberSaveable { mutableIntStateOf(firstStep) }
     val egg = remember { PetEngine.toCells(PetEngine().still(Scene(null, Mood.CONTENT, egg = EggView(EggStage.CRACKED, golden = false)))) }
     val pet = remember { PetEngine.toCells(SpeciesRenderer.render(SpeciesCatalog.get("cat")!!, Face.LOVE)) }
     val crowd = remember {
