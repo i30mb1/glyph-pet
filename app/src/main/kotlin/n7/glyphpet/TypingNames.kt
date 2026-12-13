@@ -77,6 +77,7 @@ internal object TypingNames {
         "negcat" to R.string.type_negcat_about,
         "squid" to R.string.type_squid_about,
         "kolobok" to R.string.type_kolobok_about,
+        "velvet" to R.string.type_velvet_about,
     )
 
     @StringRes

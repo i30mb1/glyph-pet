@@ -32,6 +32,8 @@ object Startles {
         SHRINK,
         /** Jolts hard from side to side. */
         JOLT,
+        /** The wings themselves form a mask, without shifting the picture. */
+        MASK,
     }
 
     enum class Mark { NONE, BANG, QUESTION, SWEAT, SPIKES, STARS, ZAP, NOTE, DUST, SPARK, RINGS, PUFF }
@@ -112,6 +114,7 @@ object Startles {
         "negcat" to Style(Move.TOPPLE, Face.IDLE, Mark.NOTE),
         "squid" to Style(Move.BOUNCE, Face.IDLE, Mark.SPIKES),
         "kolobok" to Style(Move.SHRINK, Face.IDLE, Mark.BANG),
+        "velvet" to Style(Move.MASK, Face.IDLE, Mark.NONE, n7.glyphpet.pet.drawn.Velvet.STARTLE_MS),
     )
 
     private val FALLBACK = Style(Move.JUMP, Face.SCARED, Mark.BANG)
