@@ -4,4 +4,19 @@
         <item name="android:windowBackground">@android:color/black</item>
     </style>
     <color name="ic_launcher_background">#000000</color>
+    <!-- The label over a need on the widget: it shrinks to fit a narrow widget or a big font instead of being cut. -->
+    <style name="WidgetLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">14dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">5dp</item>
+        <item name="android:autoSizeMaxTextSize">10sp</item>
+        <item name="android:fontFamily">@font/geist_mono</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">#8C8C8C</item>
+    </style>
 </resources>

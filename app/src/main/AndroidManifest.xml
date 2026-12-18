@@ -74,5 +74,46 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- The launcher's own item in the menu of a placed widget (a long press on it): opens the app. -->
+        <activity
+            android:name=".widget.OpenAppActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widget.PetWidget"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pet_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PetMatrixWidget"
+            android:exported="true"
+            android:label="@string/widget_matrix_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pet_matrix_widget" />
+        </receiver>
+
+        <!-- What is pressed on a widget: only the widgets' own buttons reach it. -->
+        <receiver
+            android:name=".widget.WidgetPresses"
+            android:exported="false" />
     </application>
 </manifest>

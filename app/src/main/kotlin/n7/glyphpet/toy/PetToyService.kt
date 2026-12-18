@@ -31,6 +31,7 @@ import n7.glyphpet.pet.Scene
 import n7.glyphpet.pet.Shading
 import n7.glyphpet.pet.XpRules
 import n7.glyphpet.pet.XpSource
+import n7.glyphpet.widget.WidgetDriver
 
 /**
  * The pet as a Glyph Toy. Live: animates at ~12 fps. A press of the Glyph button feeds a hungry pet and starts the
@@ -668,6 +669,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
             celebratedForm = evolved.id
             engine.evolveInto(evolved)
         }
+        WidgetDriver.toyRead(this, n)
     }
 
     /**

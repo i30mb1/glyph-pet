@@ -19,6 +19,10 @@ object PetAlerts {
     /** The same for the app's own screen, where a phone without a Glyph matrix keeps its pet. */
     @Volatile var onNotificationApp: (() -> Unit)? = null
 
+    /** The system keeps the listener connected, and so this process going. */
+    @Volatile var listening: Boolean = false
+        internal set
+
     /** The phone is ringing now: an incoming call waits to be answered. */
     @Volatile var ringing: Boolean = false
         internal set

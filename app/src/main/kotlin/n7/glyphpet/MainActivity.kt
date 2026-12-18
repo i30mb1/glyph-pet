@@ -155,6 +155,9 @@ import n7.glyphpet.pet.Stage
 import n7.glyphpet.pet.SpeciesRenderer
 import java.text.DateFormat
 import java.util.Date
+import n7.glyphpet.widget.PetMatrixWidget
+import n7.glyphpet.widget.PetWidget
+import n7.glyphpet.widget.WidgetDriver
 
 class MainActivity : ComponentActivity() {
 
@@ -197,6 +200,17 @@ class MainActivity : ComponentActivity() {
         billing.connect()
         // The app is on screen: the only moment Android lets the pet keep hearing after it is closed (MicKeeper).
         if (store.mic && store.micInBackground) n7.glyphpet.toy.MicKeeper.start(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        WidgetDriver.coveredByApp(this, true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Back to the home screen: the widgets there show what was done here. Turning the phone only builds the screen anew.
+        if (!isChangingConfigurations) WidgetDriver.coveredByApp(this, false)
     }
 
     override fun onDestroy() {
@@ -679,6 +693,17 @@ private fun PetScreen(
                 }
 
                 else -> {
+                    val widgets = remember { android.appwidget.AppWidgetManager.getInstance(context) }
+                    if (widgets.isRequestPinAppWidgetSupported) {
+                        val owner = LocalLifecycleOwner.current
+                        var placed by remember { mutableStateOf(WidgetDriver.placedKinds(context)) }
+                        // Asked again whenever the screen is back in front: one may have been added or thrown away since.
+                        LaunchedEffect(owner) {
+                            owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { placed = WidgetDriver.placedKinds(context) }
+                        }
+                        WidgetsCard(placed, onAdd = { widgets.requestPinAppWidget(ComponentName(context, it), null, null) })
+                    }
+
                     SettingsCard(
                         glyphPhone = glyphPhone,
                         hideUnseen = hideUnseen,
@@ -1426,6 +1451,65 @@ private fun SettingsCard(
                 }
             }
         }
+    }
+}
+
+/** Both widgets, each put on the home screen from here: the launcher asks where. */
+@Composable
+private fun WidgetsCard(placed: Set<Class<*>>, onAdd: (Class<*>) -> Unit) {
+    val kinds = listOf(
+        Triple(PetWidget::class.java, R.string.widget_kind_full, R.string.widget_kind_full_text),
+        Triple(PetMatrixWidget::class.java, R.string.widget_kind_matrix, R.string.widget_kind_matrix_text),
+    )
+    N7Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 12.dp)) {
+            SectionLabel(stringResource(R.string.widgets_title))
+            kinds.forEachIndexed { i, (kind, name, text) ->
+                if (i > 0) N7Divider()
+                val on = kind in placed
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.widget_add)) { onAdd(kind) }
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    WidgetShape(wide = kind == PetWidget::class.java, Modifier.size(width = 56.dp, height = 40.dp))
+                    Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(name), style = N7Type.BodyS, color = N7Colors.Ink)
+                        Text(
+                            stringResource(if (on) R.string.widget_placed else text), style = N7Type.Caption, color = N7Colors.InkSubtle,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Canvas(Modifier.padding(start = 12.dp).size(36.dp).border(1.dp, N7Colors.ControlBorder, CircleShape)) {
+                        val arm = 6.dp.toPx()
+                        val line = 1.5.dp.toPx()
+                        drawLine(N7Colors.Ink, center - Offset(arm, 0f), center + Offset(arm, 0f), line)
+                        drawLine(N7Colors.Ink, center - Offset(0f, arm), center + Offset(0f, arm), line)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A small drawing of a widget: the matrix as a ring; in the wide one the name, a need's dots and the buttons beside it. */
+@Composable
+private fun WidgetShape(wide: Boolean, modifier: Modifier) {
+    Canvas(modifier) {
+        val w = if (wide) size.width else size.height
+        val left = (size.width - w) / 2
+        val pad = 4.dp.toPx()
+        drawRoundRect(N7Colors.ControlBorder, Offset(left, 0f), Size(w, size.height), CornerRadius(6.dp.toPx()), style = Stroke(1.dp.toPx()))
+        val d = if (wide) w * 0.36f else size.height - 2 * pad
+        drawCircle(N7Colors.Ink, d / 2, Offset(left + pad + d / 2, size.height / 2), style = Stroke(1.5.dp.toPx()))
+        if (!wide) return@Canvas
+        val x = left + 2.2f * pad + d
+        val bar = 2.5.dp.toPx()
+        val dot = 1.dp.toPx()
+        drawRoundRect(N7Colors.Ink, Offset(x, size.height * 0.22f), Size(w * 0.3f, bar), CornerRadius(bar))
+        repeat(5) { drawCircle(N7Colors.InkSubtle, dot, Offset(x + dot + it * 4 * dot, size.height * 0.48f)) }
+        repeat(3) { drawCircle(N7Colors.InkSubtle, 3 * dot, Offset(x + 3 * dot + it * 8 * dot, size.height * 0.75f)) }
     }
 }
 

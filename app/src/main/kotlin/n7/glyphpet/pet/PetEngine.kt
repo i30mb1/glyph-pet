@@ -620,6 +620,10 @@ class PetEngine(
 
     private val busy: Boolean get() = moment != null || habitMs >= 0 || signatureMs >= 0 || trickMs >= 0 || feastMs >= 0
 
+    /** Nothing plays, nothing waits and nothing dissolves: the pet (or the egg) is back to its calm life. */
+    val settled: Boolean get() = !busy && action == Action.NONE && foodY == null && pending.isEmpty() && noticeMs < 0 && ringMs < 0 &&
+        !signatureAsked && drawnHabitMs < 0 && fadeMs < 0 && wobbleLeftMs <= 0
+
     private fun react(reaction: () -> Unit) {
         if (!busy) reaction() else if (pending.size < MAX_PENDING) pending.addLast(reaction)
     }

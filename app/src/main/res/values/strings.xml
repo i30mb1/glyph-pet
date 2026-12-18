@@ -387,4 +387,29 @@
     <string name="type_negcat_about">Every key a wave of light rolls over the sky; at 20 s it strobes like a party</string>
     <string name="type_squid_about">Every key a puff of ink; at 10 s it glows in the dark sea, at 20 s it throbs to the keys</string>
     <string name="type_kolobok_about">Every key it hops; at 10 s it rolls over hills, at 20 s it bounces high</string>
+
+    <!-- Home-screen widgets -->
+    <string name="widget_name">Glyph Pet</string>
+    <string name="widget_description">Your pet, its needs and buttons to care for it</string>
+    <string name="widget_matrix_name">Glyph Pet: matrix</string>
+    <string name="widget_matrix_description">Only the matrix with your pet. A tap feeds a hungry one and strokes any other</string>
+    <string name="widget_preview_name" translatable="false">Cat</string>
+    <string name="widget_mood_hungry">Hungry. Tap to feed it</string>
+    <string name="widget_mood_sad">Bored. Stroke it</string>
+    <string name="widget_presses">Taps to hatch: %1$d</string>
+    <string name="widget_stroke">Stroke</string>
+    <string name="widget_spark">Show its signature</string>
+    <string name="widget_tap_crack">Egg. Tap to crack it</string>
+    <string name="widget_tap_feed">%1$s is hungry. Tap to feed it</string>
+    <string name="widget_tap_stroke">%1$s. Tap to stroke it</string>
+    <string name="widget_tap_peek">%1$s is asleep. Tap and it opens one eye</string>
+    <string name="widget_tap_open">Open Glyph Pet</string>
+    <string name="widget_need">%1$s %2$d of %3$d</string>
+    <string name="widgets_title">Widgets</string>
+    <string name="widget_add">Add to the home screen</string>
+    <string name="widget_placed">Already on the home screen</string>
+    <string name="widget_kind_full">Pet and needs · 4×2</string>
+    <string name="widget_kind_full_text">The pet, how it is, its needs and buttons to care for it</string>
+    <string name="widget_kind_matrix">Pet · 2×2</string>
+    <string name="widget_kind_matrix_text">Only the matrix; a tap feeds or strokes it</string>
 </resources>
