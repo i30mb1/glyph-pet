@@ -1344,6 +1344,7 @@ class PetEngine(
         Drawn.pastimeStart = if (drawnHabitMs >= 0 && col == drawnCol && col != "habit") time - drawnHabitMs else 0L
         // What it feels, for a hero that answers inside its own picture ([n7.glyphpet.pet.drawn.DrawnFeel]).
         val feel = n7.glyphpet.pet.drawn.DrawnFeel
+        feel.owner = this
         feel.timeMs = time; feel.tiltX = scene.tilt; feel.tiltY = scene.tiltY
         feel.wind = if (!asleep && action == Action.NONE && !sliding && drawnHabitMs < 0) scene.wind else 0f
         feel.startleMs = if (action == Action.STARTLE) Startles.of(species.kind).durationMs - actionLeftMs else -1L

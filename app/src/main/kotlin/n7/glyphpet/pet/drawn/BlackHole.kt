@@ -28,6 +28,20 @@ object DrawnFeel {
     @Volatile var startleMs = -1L
     /** Asleep and touched: it opens one eye. */
     @Volatile var peek = false
+    /** The engine that draws now: its [Springs] are its own. */
+    @Volatile var owner: Any = this
+}
+
+/**
+ * The springs of a hero that rocks and floats, a set of its own for every engine that draws it: the pet on the matrix, the one
+ * in the app and the one on the home screen run on clocks of their own, and would knock one shared set back to rest.
+ */
+internal class Springs<T>(private val make: () -> T) {
+    private val sets = java.util.WeakHashMap<Any, T>()
+
+    /** The set of the engine that draws now; a clip on its own time (the atlas, a tile) has one too. */
+    @Synchronized
+    fun now(): T = sets.getOrPut(if (DrawnFeel.live) DrawnFeel.owner else this, make)
 }
 
 // --- the black hole: a dark core in a bright ring, a solid disc on a spring, bright eyes in the dark ----------------------
@@ -141,15 +155,18 @@ internal object BlackHole : Anomaly(
 
     // The disc's lean: a spring after the phone, so it overshoots and rocks. Live it runs on the engine's clock; in a clip
     // (the atlas) on the clip's own time, starting settled each time the clip starts over.
-    private var sKey = ""
-    private var sAt = 0L
-    private var sI = REST_INCL
-    private var sIV = 0f
-    private var sP = REST_PHI
-    private var sPV = 0f
+    private class Disc {
+        var sKey = ""
+        var sAt = 0L
+        var sI = REST_INCL
+        var sIV = 0f
+        var sP = REST_PHI
+        var sPV = 0f
+    }
+    private val discs = Springs(::Disc)
 
     @Synchronized
-    private fun lean(key: String, clock: Long, ti: Float, tp: Float): Pair<Float, Float> {
+    private fun lean(key: String, clock: Long, ti: Float, tp: Float): Pair<Float, Float> = with(discs.now()) {
         val dt = clock - sAt
         if (key != sKey || dt < 0 || dt > 400) { sI = ti; sP = tp; sIV = 0f; sPV = 0f } else {
             var left = dt.toInt()
@@ -161,7 +178,7 @@ internal object BlackHole : Anomaly(
             }
         }
         sKey = key; sAt = clock
-        return sI.coerceIn(0.12f, 0.9f) to sP
+        sI.coerceIn(0.12f, 0.9f) to sP
     }
 
     /** Where the disc leans now in [col]: the phone's lean (live, or the clip's own in "tilt"), on the spring. */

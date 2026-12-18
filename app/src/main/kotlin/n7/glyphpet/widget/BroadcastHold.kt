@@ -5,8 +5,8 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Keeps a broadcast open, and so our process awake, while the widget is still being drawn. Let go exactly once: when the work
- * is done, or after [MAX_MS] whatever happens (Android allows ten seconds). Main thread.
+ * Keeps a broadcast open, and so our process awake, until what it came for is on the widget. Let go exactly once: then, or
+ * after [MAX_MS] whatever happens (Android allows ten seconds). Main thread.
  */
 class BroadcastHold(pending: BroadcastReceiver.PendingResult?) {
     private var held = pending

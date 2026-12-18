@@ -3,15 +3,18 @@ package n7.glyphpet.widget
 import n7.glyphpet.pet.EggStage
 import n7.glyphpet.pet.EggView
 import n7.glyphpet.pet.Mood
+import n7.glyphpet.pet.PetEngine
 import n7.glyphpet.pet.Rarity
 import n7.glyphpet.pet.Scene
 import n7.glyphpet.pet.SpeciesForms
+import n7.glyphpet.pet.Stage
 import n7.glyphpet.pet.drawn.Drawn
 import n7.glyphpet.pet.drawn.DrawnWorld
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 /** The home-screen widget's calm loop, for every form in every mood and every egg: the launcher plays it with no help. */
 class CalmLoopTest {
@@ -63,6 +66,23 @@ class CalmLoopTest {
     }
 
     @Test
+    fun `with the battery saver on the one picture still says how the pet is`() {
+        val bad = mutableListOf<String>()
+        for (s in SpeciesForms.all.filter { it.stage == Stage.TEEN }) {
+            fun still(mood: Mood) = CalmRecorder.record(Scene(s, mood)).let { it.frames[it.typical] }
+            val calm = still(Mood.CONTENT)
+            if (LevelFrame(calm).light < 3f) bad += "${s.id}: dark"
+            for (mood in listOf(Mood.SLEEPING, Mood.HUNGRY, Mood.SAD)) {
+                val other = still(mood)
+                if (LevelFrame(other).light < 3f) bad += "${s.id} $mood: dark"
+                // The least of all: a drop of hunger over the pebble, the mouth of the black cat.
+                if (LevelFrame(other).apart(LevelFrame(calm)) < 0.5f) bad += "${s.id} $mood looks calm"
+            }
+        }
+        assertEquals(bad.joinToString("\n"), 0, bad.size)
+    }
+
+    @Test
     fun `starting near a picture only turns the loop round`() {
         val loop = CalmRecorder.record(Scene(SpeciesForms.all.first { it.id == "phoenix" }, Mood.CONTENT))
         val turned = loop.startingNear(loop.frames[7])
@@ -70,6 +90,21 @@ class CalmLoopTest {
         assertEquals(loop.order.size, turned.order.size)
         val at = loop.order.indexOf(7)
         assertArrayEquals(IntArray(loop.order.size) { loop.order[(at + it) % loop.order.size] }, turned.order)
+    }
+
+    @Test
+    fun `a pet on the matrix is not shaken by the one on the home screen`() {
+        for (kind in listOf("blackhole", "astronaut", "glitch")) {
+            val form = SpeciesForms.of(kind, Stage.TEEN)
+            fun run(home: WidgetPet?): List<List<Int>> {
+                val toy = PetEngine(Random(1), autoHabits = false, autoSignatures = false)
+                return (0 until 60).map { i ->
+                    home?.tick(Scene(form, Mood.CONTENT))
+                    toy.tick(80, Scene(form, Mood.CONTENT, tilt = if (i / 12 % 2 == 0) 0.3f else -0.3f)).toList()
+                }
+            }
+            assertEquals(kind, run(null), run(WidgetPet().also { p -> repeat(40) { p.tick(Scene(form, Mood.CONTENT)) } }))
+        }
     }
 
     @Test

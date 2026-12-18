@@ -36,7 +36,7 @@ class WidgetPreview {
 
     private fun matrix(cell: Int): BufferedImage {
         val px = MatrixPixels(cell)
-        val a = px.draw(WidgetPet().still(Scene(SpeciesForms.all.first { it.id == "cat" }, Mood.CONTENT)))
+        val a = px.draw(WidgetPet().tick(Scene(SpeciesForms.all.first { it.id == "cat" }, Mood.CONTENT)))
         val img = BufferedImage(px.size, px.size, BufferedImage.TYPE_INT_ARGB)
         for (y in 0 until px.size) for (x in 0 until px.size) img.setRGB(x, y, (a[y * px.size + x].toInt() and 0xff shl 24) or 0xffffff)
         return img

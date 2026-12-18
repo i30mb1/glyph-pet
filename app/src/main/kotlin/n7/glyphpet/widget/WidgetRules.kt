@@ -3,22 +3,25 @@ package n7.glyphpet.widget
 import n7.glyphpet.pet.ButtonAction
 import n7.glyphpet.pet.ButtonRules
 import n7.glyphpet.pet.Mood
+import n7.glyphpet.pet.ShakeAction
 
 /** What can be pressed on a widget. */
 enum class Press { TAP, FEED, STROKE, SPARK }
 
 /** What a press does. Never a game: a game needs the lean of the phone. */
-enum class Act { CRACK, FEED, STROKE, PEEK, SPARK, REFUSE, NOTHING }
+enum class Act { CRACK, GROW, FEED, STROKE, PEEK, SPARK, REFUSE, NOTHING }
 
 /** What each press of a widget does now, pure, on top of the Glyph button's own rules ([ButtonRules]). */
 object PressRules {
     /**
      * A tap on the matrix does what is right now: cracks the egg on it, feeds a hungry pet, strokes any other; a sleeper only
-     * opens one eye. The buttons do what they say; a sleeper peeks at any of them, and a pet that is hungry, tired or sad is
-     * in no mood for its spark.
+     * opens one eye. A pet [ready] to grow grows by taps, whatever its needs, as it does by shakes: a widget feels no shake.
+     * The buttons do what they say; a sleeper peeks at any of them, and a pet that is hungry, tired or sad is in no mood for
+     * its spark.
      */
-    fun decide(press: Press, hasPet: Boolean, mood: Mood, eggOnMatrix: Boolean): Act =
-        when (ButtonRules.decide(hasPet, mood, eggOnMatrix)) {
+    fun decide(press: Press, hasPet: Boolean, mood: Mood, eggOnMatrix: Boolean, ready: Boolean = false): Act =
+        if (press == Press.TAP && ButtonRules.shake(hasPet, eggOnMatrix, ready) == ShakeAction.GROW) Act.GROW
+        else when (ButtonRules.decide(hasPet, mood, eggOnMatrix)) {
             ButtonAction.CRACK_EGG -> if (press == Press.TAP) Act.CRACK else Act.NOTHING
             ButtonAction.NOTHING -> Act.NOTHING
             ButtonAction.STIR -> Act.PEEK
@@ -40,10 +43,21 @@ data class WidgetRoom(val moodLines: Int, val needs: Boolean, val buttons: Int, 
      * The first of [texts], the fullest first, that fits the mood's lines, [width] telling how wide one is in dp; nothing
      * when none does.
      */
-    fun fitting(texts: List<String>, width: (String) -> Float): String {
-        // Words go over to the next line whole, so two lines hold less than twice one.
-        val room = if (moodLines == 2) across * TWO_LINES else across * moodLines
-        return texts.firstOrNull { width(it) <= room } ?: ""
+    fun fitting(texts: List<String>, width: (String) -> Float): String = texts.firstOrNull { lines(it, width) <= moodLines } ?: ""
+
+    /** How many lines [text] takes, its words going over to the next one whole; too many when a word is wider than a line. */
+    private fun lines(text: String, width: (String) -> Float): Int {
+        val room = across * SAFE
+        var n = 1
+        var line = ""
+        for (word in text.split(' ')) {
+            val longer = if (line.isEmpty()) word else "$line $word"
+            if (width(longer) <= room) { line = longer; continue }
+            if (width(word) > room) return Int.MAX_VALUE
+            n++
+            line = word
+        }
+        return n
     }
 
     companion object {
@@ -60,7 +74,10 @@ data class WidgetRoom(val moodLines: Int, val needs: Boolean, val buttons: Int, 
         /** The matrix takes two parts of the width, the rest three. */
         const val MATRIX_PART = 2f
         const val REST_PART = 3f
-        private const val TWO_LINES = 1.6f
+        const val MAX_LINES = 4
+
+        /** The launcher may set the letters a hair wider than we measure them. */
+        private const val SAFE = 0.97f
 
         /** [nameLine] and [moodLine]: the height of one line of each in the owner's font size. All in dp. */
         fun of(width: Float, height: Float, nameLine: Float, moodLine: Float): WidgetRoom {
@@ -68,10 +85,10 @@ data class WidgetRoom(val moodLines: Int, val needs: Boolean, val buttons: Int, 
             val buttons = ((across + BUTTON_GAP) / (BUTTON + BUTTON_GAP)).toInt().coerceIn(1, 3)
             var left = height - 2 * PAD - nameLine - BUTTON - BUTTON_GAP
             fun take(h: Float): Boolean = (left >= h).also { if (it) left -= h }
-            val first = take(moodLine)
+            var lines = if (take(moodLine)) 1 else 0
             val needs = take(NEEDS)
-            val second = first && take(moodLine)
-            return WidgetRoom(if (second) 2 else if (first) 1 else 0, needs, buttons, across)
+            while (lines in 1 until MAX_LINES && take(moodLine)) lines++
+            return WidgetRoom(lines, needs, buttons, across)
         }
     }
 }

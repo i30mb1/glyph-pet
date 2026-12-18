@@ -47,7 +47,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/geist"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/widget_preview_name"
@@ -61,7 +60,6 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/geist"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/mood_content"
@@ -89,6 +87,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/widget_food_label"
                         style="@style/WidgetLabel"
                         android:text="@string/need_food" />
 
@@ -111,6 +110,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/widget_joy_label"
                         style="@style/WidgetLabel"
                         android:text="@string/need_joy" />
 
@@ -133,6 +133,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/widget_sleep_label"
                         style="@style/WidgetLabel"
                         android:text="@string/need_sleep" />
 
@@ -156,7 +157,6 @@
                 android:autoSizeMaxTextSize="12sp"
                 android:autoSizeMinTextSize="6dp"
                 android:autoSizeTextType="uniform"
-                android:fontFamily="@font/geist"
                 android:gravity="center_vertical"
                 android:includeFontPadding="false"
                 android:maxLines="2"

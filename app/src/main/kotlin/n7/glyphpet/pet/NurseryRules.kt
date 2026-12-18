@@ -25,6 +25,10 @@ data class NurseryState(
     val growth: Map<String, Growth> = emptyMap(),
     /** When the minutes together ([GrowthRules.together]) were last counted; 0: not yet. */
     val xpAtMs: Long = 0,
+    /** Up to when the time on the home screen is counted ([GrowthRules.atHome]); 0: no widget there. */
+    val homeAtMs: Long = 0,
+    /** When care from a widget last counted ([GrowthRules.caredFor]). */
+    val careAtMs: Long = 0,
     /** When a pet last grew, and the id of the form it grew into ([SpeciesForms.id]). */
     val evolvedAtMs: Long = 0,
     val evolvedId: String? = null,

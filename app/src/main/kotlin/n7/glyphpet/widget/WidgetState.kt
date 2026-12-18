@@ -1,6 +1,7 @@
 package n7.glyphpet.widget
 
 import n7.glyphpet.pet.EggRules
+import n7.glyphpet.pet.GrowthRules
 import n7.glyphpet.pet.Mood
 import n7.glyphpet.pet.NeedDots
 import n7.glyphpet.pet.Nursery
@@ -37,11 +38,15 @@ class WidgetState(nursery: Nursery, missedCall: Boolean, ringing: Boolean = fals
     val sleep = NeedDots.of(nursery.stats.energy)
     val pressesLeft = nursery.eggOnMatrix?.let { EggRules.PRESSES_TO_HATCH - nursery.pressesOf(it.id) } ?: 0
 
+    /** The pet may grow: a tap on it is a shake toward that, and this many are left. */
+    val ready = nursery.ready && hasPet && !egg
+    val tapsToGrow = GrowthRules.EVOLVE_SHAKES - (nursery.activeGrowth?.evolvePresses ?: 0)
+
     /** The same for the same calm loop. */
     val picture: String = listOf(scene.species?.id, mood, scene.alsoSad, scene.egg, missedCall, scene.ready, scene.shiny).joinToString("/")
 
     /** The same for the same words, needs and buttons. */
-    val words: String = listOf(name, mood, egg, pressesLeft, food, joy, sleep).joinToString("/")
+    val words: String = listOf(name, mood, egg, pressesLeft, food, joy, sleep, if (ready) tapsToGrow else 0).joinToString("/")
 
-    fun act(press: Press): Act = PressRules.decide(press, hasPet, mood, egg)
+    fun act(press: Press): Act = PressRules.decide(press, hasPet, mood, egg, ready)
 }

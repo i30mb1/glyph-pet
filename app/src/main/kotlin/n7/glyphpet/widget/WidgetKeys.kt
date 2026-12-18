@@ -32,9 +32,16 @@ internal class WidgetKeys(app: Context) {
 
     fun forget(id: Int) = prefs.edit { remove("p$id").remove("w$id") }
 
+    /** Whether widget [id] has ever shown anything. */
+    fun known(id: Int): Boolean = prefs.contains("p$id")
+
+    /** Nothing written here counts any more: every widget is sent anew at the next update. */
+    fun doubt() = prefs.edit { for (key in prefs.all.keys) if (WIDGET matches key) putString(key, "") }
+
     private fun read(key: String): String? = prefs.getString(key, null)?.takeIf { it.startsWith(stamp) }?.removePrefix(stamp)
 
     private companion object {
         const val REACTING = "reacting"
+        val WIDGET = Regex("[pw]\\d+")
     }
 }

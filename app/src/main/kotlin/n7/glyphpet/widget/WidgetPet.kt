@@ -22,9 +22,6 @@ class WidgetPet(seed: Int = 0) {
     /** One frame of the engine, [TICK_MS] on from the last one. */
     fun tick(scene: Scene): IntArray = inOwnWorld(scene) { engine.tick(TICK_MS, scene) }
 
-    /** One picture that can stand for the pet with nothing moving. */
-    fun still(scene: Scene): IntArray = inOwnWorld(scene) { engine.still(scene) }
-
     private inline fun inOwnWorld(scene: Scene, draw: () -> IntArray): IntArray {
         val kind = scene.species?.kind
         val shared = DrawnWorld.swap(world)

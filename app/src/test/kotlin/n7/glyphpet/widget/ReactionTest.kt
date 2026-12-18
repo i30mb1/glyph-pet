@@ -22,10 +22,12 @@ class ReactionTest {
         what(pet.engine)
         val pictures = HashSet<List<Int>>()
         var ms = 0L
+        var calm = 0
         while (ms < WidgetDriver.REACTION_MS) {
             pictures += pet.tick(scene).asList()
             ms += WidgetPet.TICK_MS
-            if (pet.engine.settled && ms >= WidgetDriver.SHORTEST_MS) return ms to pictures.size
+            calm = if (pet.engine.settled) calm + 1 else 0
+            if (calm > 1 && ms >= WidgetDriver.SHORTEST_MS) return ms to pictures.size
         }
         return null
     }
@@ -46,6 +48,16 @@ class ReactionTest {
     @Test fun `a signature`() = check(Mood.CONTENT, Mood.HAPPY) { it.signatureNow(1L) }
     @Test fun `a sleeper peeks`() = check(Mood.SLEEPING) { it.pet() }
     @Test fun `a notice`() = check(Mood.CONTENT) { it.notice() }
+    @Test fun `a tap toward growing`() = check(Mood.CONTENT, Mood.HUNGRY) { it.surge() }
+
+    @Test
+    fun `every pet grows up in time`() {
+        val late = SpeciesForms.all.filter { it.stage != Stage.BABY }.mapNotNull { s ->
+            val done = play(Scene(s, Mood.CONTENT)) { it.evolveInto(s) }
+            if (done == null || done.first < 1500) "${s.id} $done" else null
+        }
+        assertEquals(late.joinToString(), 0, late.size)
+    }
 
     @Test
     fun `a crack and a hatch`() {

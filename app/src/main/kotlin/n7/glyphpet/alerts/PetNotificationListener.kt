@@ -28,6 +28,7 @@ class PetNotificationListener : NotificationListenerService() {
         PetAlerts.listening = false
         PetAlerts.missedCalls = 0
         setRinging(false)
+        main.post { WidgetDriver.leftAlone(this) }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {

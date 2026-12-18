@@ -204,13 +204,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        WidgetDriver.coveredByApp(this, true)
+        WidgetDriver.coveredBy(this, true)
     }
 
     override fun onStop() {
         super.onStop()
-        // Back to the home screen: the widgets there show what was done here. Turning the phone only builds the screen anew.
-        if (!isChangingConfigurations) WidgetDriver.coveredByApp(this, false)
+        // Back to the home screen: the widgets there show what was done here.
+        WidgetDriver.coveredBy(this, false, turning = isChangingConfigurations)
     }
 
     override fun onDestroy() {
@@ -1489,6 +1489,7 @@ private fun WidgetsCard(placed: Set<Class<*>>, onAdd: (Class<*>) -> Unit) {
                     }
                 }
             }
+            Text(stringResource(R.string.widgets_grow), style = N7Type.Caption, color = N7Colors.InkSubtle, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

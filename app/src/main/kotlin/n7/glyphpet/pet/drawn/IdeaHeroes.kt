@@ -632,17 +632,20 @@ private object Astronaut : EggHero(
     // It floats: its body follows where it is going on a soft spring, and its limbs trail behind the body's every push.
     // Live this runs on the engine's clock ([DrawnFeel]); in a clip on the clip's own time, settled when the clip starts over.
     private class Pose(val x: Int, val y: Int, val th: FloatArray)
-    private var pKey = ""
-    private var pAt = 0L
-    private var bx = 12f
-    private var by = 8f
-    private var bvx = 0f
-    private var bvy = 0f
-    private val lth = REST.copyOf()
-    private val lom = FloatArray(4)
+    private class Body {
+        var pKey = ""
+        var pAt = 0L
+        var bx = 12f
+        var by = 8f
+        var bvx = 0f
+        var bvy = 0f
+        val lth = REST.copyOf()
+        val lom = FloatArray(4)
+    }
+    private val bodies = Springs(::Body)
 
     @Synchronized
-    private fun float(st: Int, col: String, t: Long, tilt: Float, hx: Float = 12f, hy: Float = HOME[st], rest: FloatArray = REST, sway: Float = 0.22f): Pose {
+    private fun float(st: Int, col: String, t: Long, tilt: Float, hx: Float = 12f, hy: Float = HOME[st], rest: FloatArray = REST, sway: Float = 0.22f): Pose = with(bodies.now()) {
         val live = DrawnFeel.live
         val clock = if (live) DrawnFeel.timeMs else t
         val tx = if (col == "tilt") tilt.coerceIn(-1f, 1f) else if (live) DrawnFeel.tiltX.coerceIn(-1f, 1f) else 0f
@@ -669,7 +672,7 @@ private object Astronaut : EggHero(
             }
         }
         pKey = key; pAt = clock
-        return Pose(bx.roundToInt(), by.roundToInt(), lth.copyOf())
+        Pose(bx.roundToInt(), by.roundToInt(), lth.copyOf())
     }
 
     private fun feltEyes(): Int? = if (!DrawnFeel.live) null else if (DrawnFeel.startleMs in 0 until 500) WIDE else if (DrawnFeel.wind > 0.3f) CLOSED else null
@@ -1199,13 +1202,16 @@ private object Glitch : EggHero(
 
     // Every row leans after the phone on its own spring, the top the loosest: the picture rocks like jelly. Live it runs on
     // the engine's clock ([DrawnFeel]); in a clip on the clip's own time, starting settled each time the clip starts over.
-    private var sKey = ""
-    private var sAt = 0L
-    private val sOff = FloatArray(16)
-    private val sVel = FloatArray(16)
+    private class Rows {
+        var sKey = ""
+        var sAt = 0L
+        val sOff = FloatArray(16)
+        val sVel = FloatArray(16)
+    }
+    private val springs = Springs(::Rows)
 
     @Synchronized
-    private fun lean(st: Int, col: String, t: Long, tilt: Float): IntArray {
+    private fun lean(st: Int, col: String, t: Long, tilt: Float): IntArray = with(springs.now()) {
         val f = FORMS[st]
         val live = DrawnFeel.live
         val tx = if (col == "tilt") tilt.coerceIn(-1f, 1f) else if (live) DrawnFeel.tiltX.coerceIn(-1f, 1f) else 0f
@@ -1229,7 +1235,7 @@ private object Glitch : EggHero(
             val s = DrawnFeel.startleMs
             if (s in 0 until 900) { val a = 3.4f * kotlin.math.exp(-s / 160f) * cos(s / 38f); for (i in 0 until f.h) o[i] += (a * (if ((i shr 1) % 2 == 1) 1 else -1)).roundToInt() }
         }
-        return o
+        o
     }
 
     /** The eyes and mouth the engine's feelings ask for (blown on, clapped at), or null. */

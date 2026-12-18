@@ -191,6 +191,33 @@ class PetStoreOldSaveTest {
     }
 
     @Test
+    fun `a save from before the widgets loads, and the home screen counts beside the clocks there were`() {
+        val now = at(2026, 11, 16, 14)
+        val prefs = MemoryPrefs()
+        val store = PetStore(fakeContext(prefs))
+        repeat(EggRules.PRESSES_TO_HATCH) { store.pressEgg(now) }
+        repeat(5) { store.feed(now) }
+        store.together(seen = true, nowMs = now)
+        prefs.map.remove("home_at"); prefs.map.remove("care_at")
+        val kind = store.nursery(now).active!!.id
+        fun xp(ms: Long) = store.nursery(ms).growth.getValue(kind).xp
+        val xp = xp(now)
+        val clocks = { listOf(prefs.map["xp_at"], prefs.map["seen_at"]) }
+        val before = clocks()
+        assertEquals(0, store.atHome(placed = true, nowMs = now))
+        val hour = now + 60 * 60_000L
+        assertEquals(2, store.atHome(placed = true, nowMs = hour))
+        assertEquals(1, store.caredFor(hour))
+        assertEquals(0, store.caredFor(hour + 1_000))
+        assertEquals(xp + 3, xp(hour))
+        assertEquals(before, clocks())
+        // Read back by another store, as another start of the app does; many hours later the pet is hungry and earns nothing.
+        val later = PetStore(fakeContext(prefs))
+        assertEquals(0, later.atHome(placed = true, nowMs = hour + 12 * 60 * 60_000L))
+        assertEquals(Mood.HUNGRY, PetRules.mood(later.nursery(hour + 12 * 60 * 60_000L).stats, asleep = false))
+    }
+
+    @Test
     fun `a 1_1 free player's egg in progress of a pet they have becomes an egg of a missing pet, kept across days`() {
         val now = at(2026, 11, 16, 11)
         val prefs = MemoryPrefs()

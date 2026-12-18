@@ -21,6 +21,16 @@ class CalmLoop(val frames: List<IntArray>, val order: IntArray, val stepMs: Int)
         return CalmLoop(frames, IntArray(order.size) { order[(at + it) % order.size] }, stepMs)
     }
 
+    /**
+     * The one of [frames] that stands for them all when nothing may move: the closest to every moment of the loop, out of the
+     * lighter half of them (a hero of light goes nearly dark between two of its beats).
+     */
+    val typical: Int by lazy {
+        val levels = frames.map(::LevelFrame)
+        levels.indices.sortedByDescending { levels[it].light }.take((levels.size + 1) / 2)
+            .minBy { i -> order.sumOf { levels[it].apart(levels[i]).toDouble() } }
+    }
+
     companion object {
         /** How long a loop may be, and how long it likes to be. */
         const val MIN_MS = 8_000
@@ -192,6 +202,9 @@ class CalmRecorder(private val scene: Scene, seed: Int = 0) {
 /** A frame as brightness the eye sees, a byte a dot, to tell how far two pictures are [apart]. */
 class LevelFrame(frame: IntArray) {
     private val v = ByteArray(frame.size) { (MatrixPixels.level(frame[it]) * 100).roundToInt().toByte() }
+
+    /** All its light, in whole dots. */
+    val light: Float get() = v.sumOf { it.toInt() } / 100f
 
     /** How far apart two pictures are: 1 is one dot going from dark to full. */
     fun apart(o: LevelFrame): Float {

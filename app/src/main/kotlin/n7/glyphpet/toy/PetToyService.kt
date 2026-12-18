@@ -183,6 +183,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
         }
         glyph.unInit()
         connected = false
+        WidgetDriver.leftAlone(this)
         return false
     }
 

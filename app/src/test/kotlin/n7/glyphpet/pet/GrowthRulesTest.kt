@@ -235,6 +235,102 @@ class GrowthRulesTest {
         assertTrue(XpRules.gains(PetStats(80f, 80f, 80f, 0, 0), asleep = false))
     }
 
+    // Life on the home screen: the widgets.
+
+    /** A day, hour and minute on the home screen: the state then, the pet well. */
+    private fun NurseryState.home(ms: Long, placed: Boolean = true, gains: Boolean = true) = GrowthRules.atHome(this, ms, placed, gains).first
+
+    @Test
+    fun `every half an hour on the home screen is a minute together, the rest waits`() {
+        val s = withFirstPet().home(at(1, 11))
+        val xp = s.grownOf().xp
+        assertSame(s, s.home(at(1, 11, 29)))
+        val one = s.home(at(1, 11, 50))
+        assertEquals(xp + 1, one.grownOf().xp)
+        // The 20 minutes left over count with the next 10.
+        assertEquals(xp + 2, one.home(at(1, 12)).grownOf().xp)
+        assertEquals(at(1, 11, 30), one.homeAtMs)
+        // The matrix's own count is not touched.
+        assertEquals(s.xpAtMs, one.xpAtMs)
+    }
+
+    @Test
+    fun `two widgets looking at the pet count the time once`() {
+        val s = withFirstPet().home(at(1, 11))
+        val (once, gained) = GrowthRules.atHome(s, at(1, 11, 30), placed = true, gains = true)
+        assertEquals(1, gained)
+        assertEquals(once to 0, GrowthRules.atHome(once, at(1, 11, 30), placed = true, gains = true))
+    }
+
+    @Test
+    fun `a hungry or sleeping pet earns nothing for the stretch, and it does not come back later`() {
+        val s = withFirstPet().home(at(1, 11))
+        val hungry = s.home(at(1, 13), gains = false)
+        assertEquals(s.grownOf().xp, hungry.grownOf().xp)
+        assertEquals(s.grownOf().xp + 1, hungry.home(at(1, 13, 30)).grownOf().xp)
+    }
+
+    @Test
+    fun `no more than four hours count at once`() {
+        val s = withFirstPet().home(at(1, 11)).let { it.copy(growth = it.growth + (it.active!! to Growth(Stage.TEEN, Stage.TEEN, 0, false, 1))) }
+        assertEquals(8, s.home(at(1, 15)).grownOf().xp)
+        val long = s.home(at(2, 11, 10))
+        assertEquals(8, long.grownOf().xp)
+        assertEquals(at(2, 11), long.homeAtMs)
+    }
+
+    @Test
+    fun `without a widget nothing counts, the first one placed and a clock turned back start afresh`() {
+        val s = withFirstPet()
+        assertSame(s, s.home(at(1, 20), placed = false))
+        val placed = s.home(at(1, 20))
+        assertEquals(s.grownOf(), placed.grownOf())
+        assertEquals(0L, placed.home(at(1, 23), placed = false).homeAtMs)
+        val back = placed.home(at(1, 12))
+        assertEquals(at(1, 12), back.homeAtMs)
+        assertEquals(s.grownOf(), back.grownOf())
+    }
+
+    @Test
+    fun `care from a widget is a minute together, once a minute`() {
+        val s = withFirstPet()
+        val (one, gained) = GrowthRules.caredFor(s, at(1, 11))
+        assertEquals(1, gained)
+        assertEquals(s.grownOf().xp + 1, one.grownOf().xp)
+        assertEquals(one to 0, GrowthRules.caredFor(one, at(1, 11) + 59_000))
+        assertEquals(1, GrowthRules.caredFor(one, at(1, 11, 1)).second)
+        assertEquals(1, GrowthRules.caredFor(one, at(1, 10, 30)).second)
+        assertEquals(s.xpAtMs, one.xpAtMs)
+    }
+
+    @Test
+    fun `a pet grows up from the home screen alone, and then brings eggs`() {
+        var s = withFirstPet().home(at(1, 11))
+        val kind = s.active!!
+        var t = at(1, 11)
+        fun live(until: () -> Boolean) { var left = 400; while (!until() && left-- > 0) { t += XpRules.HOME_EVERY_MS; s = s.home(t) } }
+        live { GrowthRules.ready(s) }
+        // Ready, it waits for its taps and gains no more.
+        val xp = s.grownOf(kind).xp
+        assertEquals(xp, GrowthRules.caredFor(s, t).first.grownOf(kind).xp)
+        s = s.shake(GrowthRules.EVOLVE_SHAKES, t).first
+        assertEquals(Stage.TEEN, s.grownOf(kind).reached)
+        live { GrowthRules.ready(s) }
+        s = s.shake(GrowthRules.EVOLVE_SHAKES, t).first
+        assertEquals(Stage.ADULT, s.grownOf(kind).reached)
+        val eggs = s.eggs.size
+        live { s.eggs.size > eggs }
+        assertEquals(eggs + 1, s.eggs.size)
+    }
+
+    @Test
+    fun `an egg on the matrix earns nothing on the home screen`() {
+        val s = withFirstPet().at(at(2, 10)).home(at(2, 10)).let { NurseryRules.putOnMatrix(it, it.eggs.first()) }
+        val kind = s.active!!
+        assertEquals(s.grownOf(kind), s.home(at(2, 12)).grownOf(kind))
+        assertEquals(s.grownOf(kind), GrowthRules.caredFor(s, at(2, 12)).first.grownOf(kind))
+    }
+
     @Test
     fun `care days of an old save turn into the experience they were worth`() {
         // Version 3 counted three care days for a teen; they become its 300 (see PetStore.parseGrowth).
