@@ -18,6 +18,7 @@ internal object GlowGames {
         "xray" to { LuggageGame() }, "pond" to { DragonflyGame() }, "sunny" to { FlowerGame() }, "negcat" to { DarkMothGame() },
         "squid" to { PlanktonGame() }, "kolobok" to { CrumbGame() },
         "velvet" to { VelvetGame() },
+        "axis" to { AxisGame() },
     )
 }
 

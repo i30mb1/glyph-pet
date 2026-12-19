@@ -13,7 +13,7 @@ internal object Velvet : NewHero(
         "calm" to "переливается шёлк", "happy" to "трепещет крыльями", "habit" to "чистит усики",
         "signature" to "совиная маска", "hungry" to "ищет нектар", "sad" to "узор стекает вниз",
         "tired" to "засыпает на лету", "asleep" to "укутался в крылья", "eating" to "пьёт свет из цветка",
-        "game" to "направь свет в яркий глаз", "loved" to "сердечки на крыльях", "dizzy" to "крылья вразнобой",
+        "game" to "повтори наклонами вспышки фонарей", "loved" to "сердечки на крыльях", "dizzy" to "крылья вразнобой",
         "tilt" to "ловит ветер крылом", "charging" to "наливается светом", "grow" to "выходит из кокона",
     ),
 ) {
@@ -294,21 +294,52 @@ internal object Velvet : NewHero(
 
     private val sides = intArrayOf(-1, 1)
 
-    /** The same wing markings serve as the targets in the interactive trick and the atlas. */
-    fun lantern(c: Cv, t: Long, target: Int, x: Float, y: Float, hit: Boolean, party: Boolean) {
+    private val lantern = listOf(
+        "  ooo  ",
+        " +###+ ",
+        "+#o#o#+",
+        "##o#o##",
+        "##o#o##",
+        "+#o#o#+",
+        " +###+ ",
+        "  ooo  ",
+        "   #   ",
+        "  #+#  ",
+    )
+
+    /** With wings tucked in the moth listens. Open wings invite an answer. */
+    fun lanterns(c: Cv, st: Int, t: Long, lit: Int, ready: Boolean, lean: Float, won: Boolean, missed: Boolean) {
         for (side in sides) {
-            val gain = when {
-                party -> 0.78f + 0.2f * sin(t / 65f)
-                side == target -> 0.48f + 0.18f * sin(t / 135f)
-                else -> 0.13f
-            }
-            owlEye(c, side, hit && side != target, gain)
+            val x = 12 + side * 6
+            val on = lit == side || won
+            val y = if (on) 3 else 4
+            for (j in 1 until y) c.put(x, j, 0.26f)
+            c.rows(lantern, x - 3, y, if (on) 0.78f else 0.085f)
+            if (on) for (j in y + 2..y + 5) c.put(x, j, 1f)
         }
-        val cx = x.roundToInt()
-        val cy = y.roundToInt()
-        c.hole(cx.toFloat(), cy.toFloat(), 2f)
-        c.disc(cx.toFloat(), cy.toFloat(), 1f, 1f)
+        val x = 12 + (if (ready) (lean * 5).roundToInt() else lit * 2)
+        val y = if (won) 16 else 18
+        c.rows(if (missed) sleepy else pilot, x - 2, y - 3)
+        val wide = (ready || won) && t % 480 > 100
+        for (side in sides) {
+            val span = if (wide) 4 + st else 3
+            for (i in 2..span) {
+                val h = if (wide) i / 2 else 1
+                val dx = x + side * i
+                for (j in -h..0) {
+                    val edge = j == -h || i == span
+                    c.put(dx, y + j, if (edge) 0.92f else 0.27f)
+                }
+                if (i < span) {
+                    c.put(dx, y + 1, 0.5f)
+                    c.put(dx, y + 2, if (i == 2) 0.26f else 0.74f)
+                }
+            }
+        }
     }
+
+    private val pilot = listOf(" # # ", "  o  ", "ooooo", "o.o.o", "  #  ", "  +  ")
+    private val sleepy = listOf(" # # ", "  o  ", "ooooo", "##.##", "  #  ", "  +  ")
 
     private fun sleep(c: Cv, st: Int, t: Long) {
         for (side in sides) cocoon.paint(c, side)
@@ -321,22 +352,6 @@ internal object Velvet : NewHero(
             c.set(9, 11, 1f)
             c.cut(10, 10)
         }
-    }
-
-    private fun typing(c: Cv, st: Int, t: Long) {
-        val d = DrawnTyping
-        val hit = d.hit(330)
-        val side = if (d.key % 2 == 0) -1 else 1
-        for (s in sides) {
-            val tap = hit > 0.53f && (side == s || d.rush)
-            when (d.stage) {
-                0 -> wing(c, st, s, tap)
-                1 -> if (tap) mantle.paint(c, s) else wing(c, st, s, false)
-                else -> owlEye(c, s, tap, if (d.paused) 0.58f else 0.85f)
-            }
-        }
-        if (hit > 0) sheen(c, 24 * hit, strength = hit)
-        if (d.paused && d.stage < 2 && blink(t)) for (s in sides) shut(c, s)
     }
 
     private fun pastime(c: Cv, col: String, st: Int, t: Long, ms: Long) {
@@ -372,8 +387,16 @@ internal object Velvet : NewHero(
         when (col) {
             "signature" -> return mask(c, st, t / 6400f, t in 2940..3350 || t in 3990..4270)
             "asleep" -> return sleep(c, st, t)
-            "typing" -> return typing(c, st, t)
-            "game" -> return lantern(c, t, if (t % 3200 < 1600) -1 else 1, 12 + 8 * tilt, 11f, false, false)
+            "game" -> {
+                val beat = t % 3200
+                val first = if (t < 3200) -1 else 1
+                val lit = when (beat) {
+                    in 360..770, in 1800..2100 -> first
+                    in 960..1370 -> -first
+                    else -> 0
+                }
+                return lanterns(c, st, t, lit, beat in 1560..2559, tilt, beat in 2560..2900, false)
+            }
             "grow" -> {
                 if (t < 2200) return sleep(c, st, t)
                 for (s in sides) wing(c, st, s, t < 3400 || t in 4100..4399 || t in 4800..4979)

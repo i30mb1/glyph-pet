@@ -115,6 +115,7 @@ object Startles {
         "squid" to Style(Move.BOUNCE, Face.IDLE, Mark.SPIKES),
         "kolobok" to Style(Move.SHRINK, Face.IDLE, Mark.BANG),
         "velvet" to Style(Move.MASK, Face.IDLE, Mark.NONE, n7.glyphpet.pet.drawn.Velvet.STARTLE_MS),
+        "axis" to Style(Move.SHRINK, Face.IDLE, Mark.NONE, 1500L),
     )
 
     private val FALLBACK = Style(Move.JUMP, Face.SCARED, Mark.BANG)

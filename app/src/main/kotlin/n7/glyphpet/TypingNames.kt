@@ -78,6 +78,7 @@ internal object TypingNames {
         "squid" to R.string.type_squid_about,
         "kolobok" to R.string.type_kolobok_about,
         "velvet" to R.string.type_velvet_about,
+        "axis" to R.string.type_axis_about,
     )
 
     @StringRes

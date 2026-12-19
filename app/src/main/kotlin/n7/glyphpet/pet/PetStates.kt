@@ -195,9 +195,9 @@ class StatePreview(val species: Species, val state: PetState) {
             tiltY = 1f - SWAY_Y * (1f - cos(a * 0.5f)) / 2f
         }
         if (state == PetState.GAME) {
-            // The owner plays along: the phone leans one way and the other.
-            tilt = (GAME_SWAY * sin(2 * PI * timeMs / GAME_SWAY_MS)).toFloat()
-            tiltY = GAME_TILT_Y
+            val demo = gameGesture(species.kind, timeMs - cueMs)
+            tilt = demo?.first ?: (GAME_SWAY * sin(2 * PI * timeMs / GAME_SWAY_MS)).toFloat()
+            tiltY = demo?.second ?: GAME_TILT_Y
         }
         val scene = Scene(
             species = species,
@@ -335,6 +335,25 @@ class StatePreview(val species: Species, val state: PetState) {
         private const val SWAY = 0.42f
         private const val SWAY_MS = 3200.0
         private const val SWAY_Y = 0.15f
+
+        /** Games whose controls need more than a side-to-side sway in the album and atlas. */
+        internal fun gameGesture(kind: String, t: Long): Pair<Float, Float>? = when (kind) {
+            "axis" -> {
+                val angle = 2 * PI * t / 1800
+                0.36f * cos(angle).toFloat() to GAME_TILT_Y + 0.36f * sin(angle).toFloat()
+            }
+            "velvet" -> {
+                // Listen first, then answer left/right and right/left.
+                val side = if ((t / 2800) % 2 == 0L) -1 else 1
+                val x = when (t % 2800) {
+                    in 1780..2140 -> 0.45f * side
+                    in 2440..2770 -> -0.45f * side
+                    else -> 0f
+                }
+                x to GAME_TILT_Y
+            }
+            else -> null
+        }
 
         /** The lean while the mini-game plays: how far, how long one swing, and the phone tipped toward lying flat. */
         private const val GAME_SWAY = 0.8

@@ -130,6 +130,7 @@ object Blows {
         "squid" to Way(Move.LIFT, Face.IDLE, Debris.DROPS, push = 2f, speed = 4f),
         "kolobok" to Way(Move.ROLL, Face.IDLE, Debris.CRUMBS, push = 4f, speed = 5f),
         "velvet" to Way(Move.LOOK, Face.IDLE, Debris.NONE, push = 0f, streaks = false),
+        "axis" to Way(Move.PUSH, Face.IDLE, Debris.NONE, push = 0f, streaks = false),
     )
 
     fun of(kind: String?): Way? = WAYS[kind]
