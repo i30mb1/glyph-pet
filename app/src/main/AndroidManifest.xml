@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Blowing on the pet and a clap: only a loudness level, while the pet is live on the matrix; nothing is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Hearing while the app is closed (a setting, off by default): a silent foreground service of the microphone type. -->
+    <!-- Hearing while the app is closed (a setting, off by default): the toy goes to the foreground with a silent notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -39,7 +39,8 @@
 
         <service
             android:name=".toy.PetToyService"
-            android:exported="true">
+            android:exported="true"
+            android:foregroundServiceType="microphone">
             <intent-filter>
                 <action android:name="com.nothing.glyph.TOY" />
             </intent-filter>
@@ -59,11 +60,6 @@
                 android:name="com.nothing.glyph.toy.aod_support"
                 android:value="1" />
         </service>
-
-        <service
-            android:name=".toy.MicKeeper"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
 
         <!-- The pet looks up on notifications and shows missed calls. The owner grants access in system settings. -->
         <service

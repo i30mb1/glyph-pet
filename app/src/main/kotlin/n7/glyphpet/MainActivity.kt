@@ -198,8 +198,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         billing.connect()
-        // The app is on screen: the only moment Android lets the pet keep hearing after it is closed (MicKeeper).
-        if (store.mic && store.micInBackground) n7.glyphpet.toy.MicKeeper.start(this)
     }
 
     override fun onStart() {
@@ -386,7 +384,6 @@ private fun PetScreen(
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         store.mic = granted
         mic = granted
-        if (granted && store.micInBackground) n7.glyphpet.toy.MicKeeper.start(context)
     }
     // The silent notification that keeps the pet hearing needs leave to be shown; the pet hears either way.
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -716,19 +713,14 @@ private fun PetScreen(
                         onMic = { on ->
                             if (on && !n7.glyphpet.toy.Mic.allowed(context)) askMic.launch(android.Manifest.permission.RECORD_AUDIO)
                             else { store.mic = on; mic = on }
-                            if (!on) n7.glyphpet.toy.MicKeeper.stop(context) else if (store.micInBackground) n7.glyphpet.toy.MicKeeper.start(context)
                         },
                         micBackground = micBackground,
                         onMicBackground = { on ->
                             store.micInBackground = on
                             micBackground = on
-                            if (on && mic) {
-                                if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                                    askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                }
-                                n7.glyphpet.toy.MicKeeper.start(context)
-                            } else {
-                                n7.glyphpet.toy.MicKeeper.stop(context)
+                            // The toy itself sees the switch and starts or stops hearing (toy.Hearing).
+                            if (on && mic && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                             }
                         },
                     )

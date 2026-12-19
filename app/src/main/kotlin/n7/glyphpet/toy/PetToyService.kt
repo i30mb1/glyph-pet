@@ -81,6 +81,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
     private lateinit var store: PetStore
     private lateinit var motion: MotionSensor
     private lateinit var mic: Mic
+    private val hearing = Hearing(this)
     private lateinit var haptics: Haptics
     private val engine = PetEngine().apply { haptics = mutableListOf(); events = mutableListOf() }
 
@@ -176,6 +177,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
         PetAlerts.onRinging = null
         main.removeCallbacks(callLoop)
         stopLive()
+        hearing.keep(false)
         store.nursery()
         if (connected) {
             glyph.turnOff()
@@ -201,6 +203,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
     override fun onServiceDisconnected(name: ComponentName?) {
         connected = false
         stopLive()
+        hearing.keep(false)
     }
 
     private val holdMenu = HoldMenu()
@@ -421,6 +424,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
         reactions.reset()
         motion.start()
         // A short wake-up (a call, a notice) is over before anyone could type or blow: the microphone waits for full life.
+        hearing.keep(store.mic && store.micInBackground)
         if (store.mic && burstUntil == 0L) mic.start()
         lastFrameAt = SystemClock.uptimeMillis()
         main.post(frameLoop)
@@ -455,6 +459,7 @@ class PetToyService : Service(), GlyphMatrixManager.Callback {
         // and switched off it stops listening there and then.
         if (now - micCheckedAt >= MIC_CHECK_MS) {
             micCheckedAt = now
+            hearing.keep(store.mic && store.micInBackground)
             if (store.mic && burstUntil == 0L) mic.start() else if (!store.mic) mic.stop()
         }
         if (hideUnseen && hidden(now)) {

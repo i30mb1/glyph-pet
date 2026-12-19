@@ -194,7 +194,7 @@
     <string name="matrix_vibration_text">A soft tap for food, eggs, games and growth. Quiet while asleep.</string>
     <string name="shiny_label">✦ Shiny: a rare find, one hatch in twenty</string>
     <string name="matrix_mic_bg_title">Hears you with the app closed</string>
-    <string name="matrix_mic_bg_text">Keeps listening via a silent notification. After a restart, open the app.</string>
+    <string name="matrix_mic_bg_text">While the pet is on the matrix. Shows a silent notification.</string>
     <string name="mic_keeper_channel">Hears you</string>
     <string name="mic_keeper_title">Your pet hears you</string>
     <string name="mic_keeper_text">Blowing, claps and typing reach the pet on the matrix. Nothing is recorded.</string>

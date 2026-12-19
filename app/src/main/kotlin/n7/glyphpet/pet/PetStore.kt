@@ -373,7 +373,7 @@ class PetStore(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_MIC, value).apply()
 
     /**
-     * Setting: the pet keeps hearing while the app is closed ([n7.glyphpet.toy.MicKeeper], a silent notification). Off by
+     * Setting: the pet keeps hearing while the app is closed ([n7.glyphpet.toy.Hearing], a silent notification). Off by
      * default: it is the owner's choice to have it.
      */
     var micInBackground: Boolean

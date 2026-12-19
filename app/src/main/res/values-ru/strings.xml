@@ -198,7 +198,7 @@
     <string name="matrix_vibration_text">Лёгкий толчок на еду, яйцо, игры и рост. Во сне молчит.</string>
     <string name="shiny_label">✦ Блестящий: редкая находка, один из двадцати</string>
     <string name="matrix_mic_bg_title">Слышит, когда приложение закрыто</string>
-    <string name="matrix_mic_bg_text">Держит слух через тихое уведомление. После перезагрузки открой приложение.</string>
+    <string name="matrix_mic_bg_text">Пока питомец на матрице. Показывает тихое уведомление.</string>
     <string name="mic_keeper_channel">Слышит тебя</string>
     <string name="mic_keeper_title">Питомец тебя слышит</string>
     <string name="mic_keeper_text">Дутьё, хлопки и печатание доходят до питомца на матрице. Ничего не записывается.</string>
