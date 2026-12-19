@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import n7.glyphpet.widget.WidgetDriver
 
 /**
  * Lets the pet react to notifications: it looks up when one comes that would alert the owner, and shows a handset
@@ -16,17 +17,28 @@ class PetNotificationListener : NotificationListenerService() {
 
     private val main = Handler(Looper.getMainLooper())
 
-    override fun onListenerConnected() { countMissedCalls(); checkRinging() }
+    override fun onListenerConnected() {
+        PetAlerts.listening = true
+        countMissedCalls()
+        checkRinging()
+        main.post { WidgetDriver.happened(this) }
+    }
 
     override fun onListenerDisconnected() {
+        PetAlerts.listening = false
         PetAlerts.missedCalls = 0
         setRinging(false)
+        main.post { WidgetDriver.leftAlone(this) }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
         countMissedCalls()
         checkRinging()
-        if (!isCall(sbn) && alerts(sbn, rankingMap)) main.post { PetAlerts.onNotification?.invoke(); PetAlerts.onNotificationApp?.invoke() }
+        if (!isCall(sbn) && alerts(sbn, rankingMap)) main.post {
+            PetAlerts.onNotification?.invoke()
+            PetAlerts.onNotificationApp?.invoke()
+            WidgetDriver.notice(this)
+        }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap) { countMissedCalls(); checkRinging() }
@@ -52,7 +64,7 @@ class PetNotificationListener : NotificationListenerService() {
     private fun setRinging(on: Boolean) {
         if (PetAlerts.ringing == on) return
         PetAlerts.ringing = on
-        main.post { PetAlerts.onRinging?.invoke(on) }
+        main.post { PetAlerts.onRinging?.invoke(on); WidgetDriver.ringing(this, on) }
     }
 
     /** A new notification the owner would hear or see pop up: not our own, not ongoing, not a silent or muted one. */
@@ -71,7 +83,10 @@ class PetNotificationListener : NotificationListenerService() {
         } catch (e: Exception) {
             null
         } ?: return
-        PetAlerts.missedCalls = active.count(::isMissedCall)
+        val missed = active.count(::isMissedCall)
+        val changed = (missed > 0) != (PetAlerts.missedCalls > 0)
+        PetAlerts.missedCalls = missed
+        if (changed) main.post { WidgetDriver.happened(this) }
     }
 
     private fun isMissedCall(sbn: StatusBarNotification): Boolean {

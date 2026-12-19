@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The five dots of a need, all unlit: 8dp each, 4dp apart, as on the app's screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp" android:height="8dp"
+    android:viewportWidth="60" android:viewportHeight="8">
+    <path android:fillColor="#FF262626" android:pathData="M0,4a4,4 0,1 0,8,0a4,4 0,1 0,-8,0zM12,4a4,4 0,1 0,8,0a4,4 0,1 0,-8,0zM24,4a4,4 0,1 0,8,0a4,4 0,1 0,-8,0zM36,4a4,4 0,1 0,8,0a4,4 0,1 0,-8,0zM48,4a4,4 0,1 0,8,0a4,4 0,1 0,-8,0z"/>
+</vector>

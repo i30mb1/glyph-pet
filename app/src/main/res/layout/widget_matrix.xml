@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small widget, 2x2: only the matrix with the pet. A tap does what is right now. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="8dp"
+    android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+    <FrameLayout
+        android:id="@+id/widget_matrix"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- one picture: before the first update, during a reaction, with the battery saver on -->
+        <ImageView
+            android:id="@+id/widget_frame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_preview_matrix"
+            android:tint="#FFFFFFFF" />
+
+        <!-- the calm loop comes in here (widget_loop); taken out whole when it is not needed, so nothing turns in vain -->
+        <FrameLayout
+            android:id="@+id/widget_life"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</FrameLayout>

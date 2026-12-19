@@ -181,4 +181,17 @@ class PetRulesTest {
         assertTrue(unplugged.energy < start.energy)
         assertEquals("awake either way: hunger grows at the same pace", unplugged.satiety, charged.satiety, 0.001f)
     }
+
+    @Test
+    fun `a worn-out pet is looked at ahead, after its rest, and any other as it is`() {
+        for (seen in listOf(0L, 1L)) for (energy in listOf(0f, 5f, 12f, 19f)) for (napping in listOf(false, true)) {
+            val worn = PetStats(80f, 80f, energy, 0, 1, napping = napping, seenAtMs = seen)
+            val rested = PetRules.rested(worn)
+            val mood = PetRules.mood(rested, PetRules.isAsleep(rested))
+            assertTrue("$worn: $mood", mood == Mood.HAPPY || mood == Mood.CONTENT)
+            assertTrue("minutes ahead, not hours: ${rested.updatedAtMs}", rested.updatedAtMs <= 6 * minute)
+        }
+        val fine = PetStats(80f, 80f, 40f, 0, 0)
+        assertEquals(fine, PetRules.rested(fine))
+    }
 }

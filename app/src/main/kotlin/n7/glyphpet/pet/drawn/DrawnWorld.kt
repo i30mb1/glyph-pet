@@ -56,4 +56,40 @@ object DrawnWorld {
         if (wind >= 0.15f) bubble += dtMs * wind / 1800f else bubble += (0.45f - bubble) * (dtMs / 1500f).coerceAtMost(1f)
         if (bubble > 1f) { bubble = 0.2f; poppedAt = timeMs }
     }
+
+    /** One world as it was at some moment; a new one is a calm phone nobody has touched. See [swap]. */
+    class Kept {
+        internal var tilt = 0f
+        internal var tiltY = 1f
+        internal var wind = 0f
+        internal var loud = 0f
+        internal var battery = 1f
+        internal var charging = false
+        internal var magnet = 0f
+        internal var magnetAngle = (-Math.PI / 2).toFloat()
+        internal var stillMs = 0L
+        internal var sandTop = 0.6f
+        internal var seeds = 16f
+        internal var blownAt: List<Long> = emptyList()
+        internal var bubble = 0.45f
+        internal var poppedAt = Long.MIN_VALUE / 2
+        internal var nowMs = 0L
+    }
+
+    /**
+     * Puts [next] in place of the world now and returns what was there. A second engine running ahead of the clock (the
+     * home-screen widget's) keeps a world of its own this way: the pet on the matrix does not lose its sand to it.
+     */
+    @Synchronized
+    fun swap(next: Kept): Kept {
+        val was = Kept().also {
+            it.tilt = tilt; it.tiltY = tiltY; it.wind = wind; it.loud = loud; it.battery = battery; it.charging = charging
+            it.magnet = magnet; it.magnetAngle = magnetAngle; it.stillMs = stillMs; it.sandTop = sandTop; it.seeds = seeds
+            it.blownAt = blownAt.toList(); it.bubble = bubble; it.poppedAt = poppedAt; it.nowMs = nowMs
+        }
+        tilt = next.tilt; tiltY = next.tiltY; wind = next.wind; loud = next.loud; battery = next.battery; charging = next.charging
+        magnet = next.magnet; magnetAngle = next.magnetAngle; stillMs = next.stillMs; sandTop = next.sandTop; seeds = next.seeds
+        blownAt.clear(); blownAt.addAll(next.blownAt); bubble = next.bubble; poppedAt = next.poppedAt; nowMs = next.nowMs
+        return was
+    }
 }

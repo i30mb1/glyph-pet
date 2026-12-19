@@ -217,6 +217,29 @@ class PetStore(context: Context) {
     }.getOrDefault(0)
 
     /**
+     * The home-screen widgets look at the pet, with one [placed] there or with none: the time since the last look counts
+     * ([GrowthRules.atHome]). Call it before the press that woke them does anything: the pet is judged as that time left it.
+     * The needs' clock and the minutes of [together] are not touched. Returns the experience gained; never throws.
+     */
+    @Synchronized
+    fun atHome(placed: Boolean, nowMs: Long = GameClock.now()): Int = runCatching {
+        val stats = update(nowMs)
+        val before = loadState(nowMs)
+        val (after, gained) = GrowthRules.atHome(before, nowMs, placed, XpRules.gains(stats, asleep(stats, nowMs)))
+        if (after != before) saveState(after)
+        gained
+    }.getOrDefault(0)
+
+    /** The pet ate or was stroked awake from a widget ([GrowthRules.caredFor]). Returns the experience gained; never throws. */
+    @Synchronized
+    fun caredFor(nowMs: Long = GameClock.now()): Int = runCatching {
+        val before = loadState(nowMs)
+        val (after, gained) = GrowthRules.caredFor(before, nowMs)
+        if (after != before) saveState(after)
+        gained
+    }.getOrDefault(0)
+
+    /**
      * Grants the egg of every anomaly whose condition is met now ([AnomalyUnlocks]) and the player has neither hatched
      * nor been given yet, once the player has a first pet. Returns the kinds granted.
      */
@@ -419,6 +442,8 @@ class PetStore(context: Context) {
                 growth = prefs.getString(KEY_GROWTH, null).orEmpty().split(',')
                     .mapNotNull { parseGrowth(it, careDays = version < VERSION_XP) }.toMap(),
                 xpAtMs = prefs.getLong(KEY_XP_AT, 0),
+                homeAtMs = prefs.getLong(KEY_HOME_AT, 0),
+                careAtMs = prefs.getLong(KEY_CARE_AT, 0),
                 evolvedAtMs = prefs.getLong(KEY_EVOLVED_AT, 0),
                 evolvedId = prefs.getString(KEY_EVOLVED_ID, null),
                 eggMinutes = prefs.getInt(KEY_EGG_MINUTES, 0),
@@ -464,6 +489,8 @@ class PetStore(context: Context) {
         if (s.hatchedId != null) e.putString(KEY_HATCHED_ID, s.hatchedId)
         e.putString(KEY_GROWTH, s.growth.entries.joinToString(",") { (kind, g) -> formatGrowth(kind, g) })
             .putLong(KEY_XP_AT, s.xpAtMs)
+            .putLong(KEY_HOME_AT, s.homeAtMs)
+            .putLong(KEY_CARE_AT, s.careAtMs)
             .putLong(KEY_EVOLVED_AT, s.evolvedAtMs)
             .putInt(KEY_EGG_MINUTES, s.eggMinutes)
             .putStringSet(KEY_SHINY, s.shiny)
@@ -532,6 +559,8 @@ class PetStore(context: Context) {
         const val KEY_SHINY = "shiny"
         const val KEY_GROWTH = "growth"
         const val KEY_XP_AT = "xp_at"
+        const val KEY_HOME_AT = "home_at"
+        const val KEY_CARE_AT = "care_at"
         const val KEY_EGG_MINUTES = "egg_minutes"
         const val KEY_EVOLVED_AT = "evolved_at"
         const val KEY_EVOLVED_ID = "evolved_id"

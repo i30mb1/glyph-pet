@@ -25,9 +25,14 @@ data class Growth(
 enum class XpSource { TIME, DEBUG }
 
 /**
- * Growing by time together, and by nothing else: a minute with the pet on the screen (the matrix, or the app's Play
- * tab), awake and not hungry, is a minute of experience. Feeding and playing keep it fed and awake, so they count only
- * through that. Short visits of a couple of minutes, a few a day: a baby is ready in [BABY_TO_TEEN] minutes (the
+ * Growing by time together: a minute with the pet on the screen (the matrix, or the app's Play tab), awake and not
+ * hungry, is a minute of experience. Feeding and playing there keep it fed and awake, so they count only through that.
+ *
+ * The home-screen widgets are the other source, so a pet grows on any phone, with a Glyph matrix or without: every
+ * [HOME_EVERY_MS] on the home screen is worth a minute together ([GrowthRules.atHome]), and so is a meal or a stroke
+ * given there, once a minute at most ([GrowthRules.caredFor]).
+ *
+ * Short visits of a couple of minutes, a few a day: a baby is ready in [BABY_TO_TEEN] minutes (the
  * first day), a teen [TEEN_TO_ADULT] minutes later (two to four days), well inside the hour or two an owner spends
  * with one pet before moving on to the next.
  */
@@ -50,6 +55,15 @@ object XpRules {
     /** Minutes together count only while the toy reports at least this often; a longer gap was time away. */
     const val MAX_GAP_MS = 3 * 60_000L
     const val MINUTE_MS = 60_000L
+
+    /** A widget on the home screen: this long there, awake and not hungry, is worth one minute together. */
+    const val HOME_EVERY_MS = 30 * MINUTE_MS
+
+    /** The most time on the home screen counted at once: after a longer silence nobody knows how the pet was. */
+    const val HOME_MAX_MS = 4 * 60 * MINUTE_MS
+
+    /** Care from a widget is worth a minute together no more often than this. */
+    const val CARE_EVERY_MS = MINUTE_MS
 
     fun threshold(stage: Stage): Int? = when (stage) {
         Stage.BABY -> BABY_TO_TEEN
@@ -137,12 +151,41 @@ object GrowthRules {
         val minutes = (since / XpRules.MINUTE_MS).toInt()
         if (minutes <= 0) return s to 0
         val moved = s.copy(xpAtMs = s.xpAtMs + minutes * XpRules.MINUTE_MS)
-        if (!gains) return moved to 0
+        return if (gains) earn(moved, minutes, perMinute, nowMs) else moved to 0
+    }
+
+    /** [minutes] together, wherever they came from: experience, each worth [perMinute], or an adult's time toward an egg. */
+    private fun earn(s: NurseryState, minutes: Int, perMinute: Int, nowMs: Long): Pair<NurseryState, Int> {
         // An adult has nowhere left to grow: its minutes go toward a new egg instead, while there are heroes to find.
-        val kind = moved.active
-        val g = kind?.let { of(moved, it) }
-        if (g != null && g.threshold == null && NurseryRules.onMatrix(moved) == null) return eggTime(moved, minutes, nowMs) to 0
-        return gain(moved, minutes * perMinute)
+        val g = s.active?.let { of(s, it) }
+        if (g != null && g.threshold == null && NurseryRules.onMatrix(s) == null) return eggTime(s, minutes, nowMs) to 0
+        return gain(s, minutes * perMinute)
+    }
+
+    /**
+     * Life on the home screen, moved to [nowMs]: each whole [XpRules.HOME_EVERY_MS] since the last count is worth a minute
+     * together when [gains] (the pet awake and not hungry now); otherwise that stretch earns nothing. What is left over
+     * counts next time. No more than [XpRules.HOME_MAX_MS] counts at once. With no widget [placed] nothing counts, and the
+     * first one placed, like a clock turned back, starts afresh. Returns the new state and the experience gained.
+     */
+    fun atHome(s: NurseryState, nowMs: Long, placed: Boolean, gains: Boolean): Pair<NurseryState, Int> {
+        if (!placed) return (if (s.homeAtMs != 0L) s.copy(homeAtMs = 0) else s) to 0
+        val since = nowMs - s.homeAtMs
+        if (s.homeAtMs <= 0 || since < 0) return s.copy(homeAtMs = nowMs) to 0
+        val stretches = since / XpRules.HOME_EVERY_MS
+        if (stretches == 0L) return s to 0
+        val moved = s.copy(homeAtMs = s.homeAtMs + stretches * XpRules.HOME_EVERY_MS)
+        val minutes = minOf(stretches, XpRules.HOME_MAX_MS / XpRules.HOME_EVERY_MS).toInt()
+        return if (gains) earn(moved, minutes, XpRules.PER_MINUTE, nowMs) else moved to 0
+    }
+
+    /**
+     * The pet was fed or stroked from a widget, and it did something for it: a minute together, once in
+     * [XpRules.CARE_EVERY_MS]. Returns the new state and the experience gained.
+     */
+    fun caredFor(s: NurseryState, nowMs: Long): Pair<NurseryState, Int> {
+        if (s.careAtMs > 0 && nowMs - s.careAtMs in 0 until XpRules.CARE_EVERY_MS) return s to 0
+        return earn(s.copy(careAtMs = nowMs), 1, XpRules.PER_MINUTE, nowMs)
     }
 
     /** Whether minutes with an adult can still bring an egg: some hero the daily egg could bring is still missing. */

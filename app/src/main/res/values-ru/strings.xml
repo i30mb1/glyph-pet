@@ -395,4 +395,35 @@
     <string name="game_axis_when">Зажми круг, когда Ось сыта. Плавно наклоняй телефон по кругу. Каждый полный оборот раскручивает волчок и отзывается вибрацией</string>
     <string name="game_velvet_when">Зажми круг, когда Бархат сыт. Запомни вспышки фонарей. Когда крылья раскроются, повтори порядок наклонами влево и вправо</string>
     <string name="type_axis_about">Каждая клавиша разгоняет болид. За горами вырастает город, над трассой зажигаются арки, а быстрая печать включает форсаж</string>
+
+    <!-- Home-screen widgets -->
+    <string name="widget_name">Glyph Pet</string>
+    <string name="widget_description">Твой питомец, что ему нужно, и кнопки, чтобы о нём заботиться</string>
+    <string name="widget_matrix_name">Glyph Pet: матрица</string>
+    <string name="widget_matrix_description">Только матрица с питомцем. Нажатие кормит голодного и гладит любого другого</string>
+    <string name="widget_mood_hungry">Хочет есть. Нажми, чтобы покормить</string>
+    <string name="widget_mood_sad">Скучает. Погладь его</string>
+    <string name="widget_ready">Готов расти. Осталось нажатий: %1$d</string>
+    <string name="widget_ready_short">Нажатий до роста: %1$d</string>
+    <string name="widget_egg_first">Внутри твой первый питомец</string>
+    <string name="widget_egg_away">%1$s пока отошёл</string>
+    <string name="widget_egg">Нажми на яйцо</string>
+    <string name="widget_presses">Нажатий до вылупления: %1$d</string>
+    <string name="widget_stroke">Погладить</string>
+    <string name="widget_spark">Показать фишку</string>
+    <string name="widget_tap_crack">Яйцо. Нажми, чтобы оно треснуло</string>
+    <string name="widget_tap_grow">%1$s готов расти. Нажми на него, всего три раза</string>
+    <string name="widget_tap_feed">%1$s хочет есть. Нажми, чтобы покормить</string>
+    <string name="widget_tap_stroke">%1$s. Нажми, чтобы погладить</string>
+    <string name="widget_tap_peek">%1$s спит. Нажми — приоткроет глаз</string>
+    <string name="widget_tap_open">Открыть Glyph Pet</string>
+    <string name="widget_need">%1$s: %2$d из %3$d</string>
+    <string name="widgets_title">Виджеты</string>
+    <string name="widgets_grow">На рабочем столе он тоже растёт: полчаса там, еда или ласка идут за минуту вместе</string>
+    <string name="widget_add">Добавить на рабочий стол</string>
+    <string name="widget_placed">Уже на рабочем столе</string>
+    <string name="widget_kind_full">Питомец и нужды · 4×2</string>
+    <string name="widget_kind_full_text">Питомец, как он себя чувствует, что ему нужно, и кнопки</string>
+    <string name="widget_kind_matrix">Питомец · 2×2</string>
+    <string name="widget_kind_matrix_text">Только матрица; нажатие кормит или гладит</string>
 </resources>

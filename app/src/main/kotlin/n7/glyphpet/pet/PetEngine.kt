@@ -620,6 +620,10 @@ class PetEngine(
 
     private val busy: Boolean get() = moment != null || habitMs >= 0 || signatureMs >= 0 || trickMs >= 0 || feastMs >= 0
 
+    /** Nothing plays, nothing waits and nothing dissolves: the pet (or the egg) is back to its calm life. */
+    val settled: Boolean get() = !busy && action == Action.NONE && foodY == null && pending.isEmpty() && noticeMs < 0 && ringMs < 0 &&
+        !signatureAsked && drawnHabitMs < 0 && fadeMs < 0 && wobbleLeftMs <= 0
+
     private fun react(reaction: () -> Unit) {
         if (!busy) reaction() else if (pending.size < MAX_PENDING) pending.addLast(reaction)
     }
@@ -1340,6 +1344,7 @@ class PetEngine(
         Drawn.pastimeStart = if (drawnHabitMs >= 0 && col == drawnCol && col != "habit") time - drawnHabitMs else 0L
         // What it feels, for a hero that answers inside its own picture ([n7.glyphpet.pet.drawn.DrawnFeel]).
         val feel = n7.glyphpet.pet.drawn.DrawnFeel
+        feel.owner = this
         feel.timeMs = time; feel.tiltX = scene.tilt; feel.tiltY = scene.tiltY
         feel.wind = if (!asleep && action == Action.NONE && !sliding && drawnHabitMs < 0) scene.wind else 0f
         feel.startleMs = if (action == Action.STARTLE) Startles.of(species.kind).durationMs - actionLeftMs else -1L

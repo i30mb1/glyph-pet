@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A need as five dots: the picture's level is how many are lit, 2000 a dot (WidgetViews.meterLevel). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/widget_dots_off" />
+    <item>
+        <clip
+            android:clipOrientation="horizontal"
+            android:drawable="@drawable/widget_dots_lit"
+            android:gravity="left" />
+    </item>
+</layer-list>

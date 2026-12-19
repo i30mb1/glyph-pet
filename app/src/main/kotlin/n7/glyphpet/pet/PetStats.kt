@@ -136,6 +136,10 @@ object PetRules {
     private const val MAX_CATCH_UP_MS = 14 * PetStats.DAY_MS
     private const val HOUR_MS = 60 * 60 * 1000f
 
+    /** [rested] looks ahead in steps this long, and this many: past the clock of the matrix and a whole sleep after it. */
+    private const val REST_STEP_MS = 15_000L
+    private const val REST_STEPS = 40
+
     /**
      * The pet sleeps when it is worn out, and at no hour of the clock: a night owl who wants to play at three in the
      * morning finds it awake. A pet on the charger stays awake whatever its energy: it works out, see [ChargeRenderer].
@@ -158,6 +162,17 @@ object PetRules {
             s = step(s, stepEnd, seen, charging && seen)
             if (grown) s = settled(s)
         }
+        return s
+    }
+
+    /**
+     * [stats] as they will be once a pet that is asleep or tired has had its rest, minutes from now; the same stats for any
+     * other pet. For a picture that stands long after it was made (a home-screen widget nobody can wake up in a minute).
+     */
+    fun rested(stats: PetStats, charging: Boolean = false, grown: Boolean = false): PetStats {
+        var s = stats
+        var left = REST_STEPS
+        while ((isAsleep(s) || s.energy < TIRED) && left-- > 0) s = advance(s, s.updatedAtMs + REST_STEP_MS, charging, grown)
         return s
     }
 
