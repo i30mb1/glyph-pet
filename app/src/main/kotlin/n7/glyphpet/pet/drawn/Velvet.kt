@@ -25,7 +25,8 @@ internal object Velvet : NewHero(
     // Left half including the centre column. All poses share a pivot, so each wing
     // can fold independently without moving the face. Four levels of silk thread.
     private class Wing(val top: Int, vararg val rows: String) {
-        fun paint(c: Cv, side: Int, gain: Float = 1f) {
+        /** [gain] lights the wing, [body] the head, feelers and body (from column [BODY_FROM] in): one light for both halves. */
+        fun paint(c: Cv, side: Int, gain: Float = 1f, body: Float = gain) {
             rows.forEachIndexed { dy, row ->
                 row.forEachIndexed { x, ch ->
                     val light = when (ch) {
@@ -35,7 +36,7 @@ internal object Velvet : NewHero(
                         '.' -> 0.08f
                         else -> 0f
                     }
-                    if (light > 0) c.put(12 + side * (12 - x), top + dy, light * gain)
+                    if (light > 0) c.put(12 + side * (12 - x), top + dy, light * (if (x < BODY_FROM) gain else body))
                 }
             }
         }
@@ -246,8 +247,8 @@ internal object Velvet : NewHero(
     private val open = arrayOf(bud, silk, velvet)
     private val folded = arrayOf(closedBud, closedSilk, closedVelvet)
 
-    private fun wing(c: Cv, st: Int, side: Int, fold: Boolean, gain: Float = 1f) {
-        (if (fold) folded else open)[st].paint(c, side, gain)
+    private fun wing(c: Cv, st: Int, side: Int, fold: Boolean, gain: Float = 1f, body: Float = gain) {
+        (if (fold) folded else open)[st].paint(c, side, gain, body)
     }
 
     private fun shut(c: Cv, side: Int) {
@@ -427,7 +428,8 @@ internal object Velvet : NewHero(
                 "tired" -> 0.68f + beat * 0.17f
                 else -> 1f
             }
-            wing(c, st, s, fold, gain)
+            // The wings may differ in light, the face never does: a seam down its middle would split it.
+            wing(c, st, s, fold, gain, if (col == "dizzy" || col == "tilt") 1f else gain)
             val closed = when (col) {
                 "happy" -> t in 320..1750
                 "loved" -> t in 220..1650
@@ -496,4 +498,7 @@ internal object Velvet : NewHero(
     }
 
     const val STARTLE_MS = 1600L
+
+    /** The first column of a [Wing] drawing that belongs to the body. */
+    private const val BODY_FROM = 8
 }

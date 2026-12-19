@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -66,6 +67,24 @@ class AxisTest {
             }
         }
         assertTrue(problems.joinToString(), problems.isEmpty())
+    }
+
+    @Test
+    fun `dizzy eyes are two, never one arch`() {
+        for (stage in Stage.entries) for (t in 0L until Drawn.length("dizzy") step 40L) {
+            val c = Cv()
+            Axis.draw(c, "dizzy", t, stage.ordinal, 0f)
+            val a = 2 * PI * t / Drawn.length("dizzy")
+            val x = (12 + 1.7f * sin(2 * a).toFloat()).roundToInt()
+            val y = (12 + 1.7f * cos(2 * a).toFloat()).roundToInt()
+            for (dy in -1..1) assertTrue("$stage at $t: the eyes meet", c.get(x, y + dy) > 0f)
+            for (side in -1..1 step 2) {
+                val i = x + side * (if (stage == Stage.BABY) 1 else 2)
+                assertEquals("$stage at $t: an eye is lit", 0f, c.get(i, y), 0f)
+                assertEquals("$stage at $t: an eye is two LEDs", 1,
+                    listOf(c.get(i, y - 1), c.get(i, y + 1), c.get(i + side, y)).count { it == 0f })
+            }
+        }
     }
 
     @Test

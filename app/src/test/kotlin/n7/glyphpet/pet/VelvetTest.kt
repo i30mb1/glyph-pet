@@ -63,6 +63,18 @@ class VelvetTest {
     }
 
     @Test
+    fun `both halves of the face have the same light when the wings do not`() {
+        for (stage in Stage.entries) for (col in listOf("tilt", "dizzy")) for (t in 0L until Drawn.length(col) step 40L) {
+            val c = Cv()
+            Velvet.draw(c, col, t, stage.ordinal, sin(t / 760f))
+            // The forehead and the cheeks, clear of the eyes.
+            for (y in listOf(8, 11)) for (dx in 1..2) {
+                assertEquals("$stage/$col at $t, row $y", c.get(12 - dx, y), c.get(12 + dx, y), 0.001f)
+            }
+        }
+    }
+
+    @Test
     fun `the shuttle travels on each key and the finished silk has a stem and leaves`() {
         for (stage in Stage.entries) {
             val engine = PetEngine(Random(1), autoHabits = false, autoSignatures = false)

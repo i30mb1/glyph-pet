@@ -38,6 +38,8 @@ internal object Axis : NewHero(
         var light = 1f
         var eyes = Eyes.OPEN
         var look = 0
+        /** [Eyes.SPIN]: how far the eyes have rolled, in quarters of a turn. */
+        var roll = 0
         var mouth = false
         var size = 1f
 
@@ -113,7 +115,12 @@ internal object Axis : NewHero(
                     Eyes.PEEK -> if (side > 0) c.cut(i, y - 1) else c.cut(i + side, y)
                     Eyes.SMILE -> { c.cut(i, y - 1); c.cut(i + side, y) }
                     Eyes.SAD -> { c.cut(i, y + 1); c.cut(i + side, y - 1) }
-                    Eyes.SPIN -> { c.cut(i - side, y - 1); c.cut(i + side, y + 1) }
+                    // Each eye rolls on its own, one up while the other is down; they never join into a mouth.
+                    Eyes.SPIN -> when ((roll + 1 + side) % 4) {
+                        0 -> c.cut(i, y - 1)
+                        2 -> c.cut(i, y + 1)
+                        else -> c.cut(i + side, y)
+                    }
                 }
             }
             if (mouth) c.cut(x, y + 2)
@@ -250,6 +257,7 @@ internal object Axis : NewHero(
             }
             "dizzy" -> {
                 eyes = Eyes.SPIN
+                roll = (t / 160).toInt()
                 ring(outer, 2 * a, wave, 3 * a, a)
                 ring(inner, -2 * a, -wave, -3 * a, -a)
                 cx += 1.7f * sin(2 * a)
