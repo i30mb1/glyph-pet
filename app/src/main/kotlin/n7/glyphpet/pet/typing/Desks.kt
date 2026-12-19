@@ -26,6 +26,7 @@ object Desks {
         "phoenix" to ::FireworkToy, "lavalamp" to ::LavaToy, "pebble" to ::SkimToy, "astronaut" to ::LaunchToy, "kodama" to ::TreeToy,
         "glitch" to ::DecryptToy, "hourglass" to ::SandToy, "bubble" to ::WrapToy, "capybara" to ::BathToy, "cassette" to ::BoomboxToy,
         "shadow" to ::TorchToy,
+        "velvet" to ::VelvetDesk, "axis" to ::AxisDesk,
         "sprout" to ::VineToy, "moon" to ::EclipseToy, "tardigrade" to ::SurvivorToy, "planet" to ::TerraToy, "fox" to ::KitsuneToy,
         // Redone with the owner (docs/design/typing-review).
         "phoenix" to ::PhoenixSunDesk, "kolobok" to ::KolobokRoadDesk, "cactus" to ::CactusGardenDesk, "jelly" to ::JellyBloomDesk,

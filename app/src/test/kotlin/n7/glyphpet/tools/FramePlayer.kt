@@ -6,6 +6,7 @@ import n7.glyphpet.pet.PetEngine
 import n7.glyphpet.pet.Scene
 import n7.glyphpet.pet.SpeciesForms
 import n7.glyphpet.pet.Stage
+import n7.glyphpet.pet.StatePreview
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
@@ -32,7 +33,8 @@ class FramePlayer {
             while (t < ms) {
                 before(t)
                 val tilt = (0.6 * sin((frames.size * step) / 900.0)).toFloat()
-                frames += label to e.tick(step, Scene(s, Mood.CONTENT, tilt = tilt, tiltY = 0.3f)).copyOf()
+                val demo = if (e.playingTrick) StatePreview.gameGesture(kind, t) else null
+                frames += label to e.tick(step, Scene(s, Mood.CONTENT, tilt = demo?.first ?: tilt, tiltY = demo?.second ?: 0.3f)).copyOf()
                 t += step
             }
         }

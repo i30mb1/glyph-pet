@@ -23,6 +23,8 @@ object DrawnSleep {
             // Smoke rings over the embers.
             "phoenix" -> for (k in 0..1) { val p = rise(t, 2400, k * 1200L); c.ring(12f + sin(p * 4) * 0.8f, 12f - p * 8, 0.6f + p * 1.4f, 0.35f * (1 - p)) }
             // Little z's that drift out and are pulled back in.
+            "axis" -> { val p = rise(t, 4000); c.rows(Z, (11 + 3 * sin(p * TAU)).roundToInt(), (7 - 6 * p).roundToInt(), 0.32f * (1 - p)) }
+            "velvet" -> { val p = rise(t, 3200); c.rows(Z, 16, (7 - 4 * p).roundToInt(), 0.24f * (1 - p)) }
             "blackhole" -> { val p = rise(t, 2600); c.rows(SMALL_Z, (17 + p * 2).roundToInt(), (5 - p * 3).roundToInt(), 0.6f * (1 - p) + 0.1f) }
             // Puffs of smoke from the coiled dragon's nose.
             "dragon" -> for (k in 0..2) { val p = rise(t, 2700, k * 900L); c.disc(14f + p * 3, 14f - p * 7, 0.5f + p * 0.8f, 0.25f * (1 - p)) }
@@ -75,6 +77,7 @@ object DrawnSleep {
     fun peek(kind: String, t: Long, frame: IntArray) {
         when (kind) {
             // It opens one eye itself ([DrawnFeel.peek]).
+            "velvet", "axis" -> Unit // Opens an eye in its own sleeping pose.
             "blackhole" -> Unit
             // It opens one eye in its visor itself ([DrawnFeel.peek]).
             "astronaut" -> Unit

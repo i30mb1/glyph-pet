@@ -299,6 +299,12 @@ private fun stateWhenText(state: PetState, species: Species): String {
 }
 
 private fun whenText(res: Resources, state: PetState, species: Species): String {
+    if (state == PetState.GAME) {
+        when (species.kind) {
+            "axis" -> return res.getString(R.string.game_axis_when)
+            "velvet" -> return res.getString(R.string.game_velvet_when)
+        }
+    }
     if (state == PetState.TYPING) {
         val typing = TypingNames.about(species.kind) ?: return res.getString(R.string.state_typing_when, "").removePrefix(". ")
         return res.getString(R.string.state_typing_when, res.getString(typing))

@@ -10,7 +10,7 @@ import kotlin.random.Random
  * goes ([Move]), the face it makes, and what the wind tears off it or blows past it ([Debris]). No two kinds share all
  * three. Only a free pet feels it: a habit, a game, a meal, a reaction or sleep goes on as if nothing blew, so the wind
  * never cuts an animation. The wind blows up the matrix, from its bottom edge, the way breath on the microphone at the
- * bottom of the phone goes; faint streaks of air rise across the matrix while it blows, whoever the pet is.
+ * bottom of the phone goes; faint streaks of air rise across the matrix unless the pet draws the whole wind response itself.
  */
 object Blows {
 
@@ -52,7 +52,7 @@ object Blows {
     }
 
     /** One kind's way with the wind. [push]: how far it goes at full wind (cells); [speed]: how fast (cells/s). */
-    class Way(val move: Move, val face: Face, val debris: Debris, val push: Float = 3f, val speed: Float = 8f)
+    class Way(val move: Move, val face: Face, val debris: Debris, val push: Float = 3f, val speed: Float = 8f, val streaks: Boolean = true)
 
     /** Every kind's own way with the wind. */
     val WAYS: Map<String, Way> = mapOf(
@@ -129,6 +129,8 @@ object Blows {
         "negcat" to Way(Move.HOLD, Face.IDLE, Debris.FUR),
         "squid" to Way(Move.LIFT, Face.IDLE, Debris.DROPS, push = 2f, speed = 4f),
         "kolobok" to Way(Move.ROLL, Face.IDLE, Debris.CRUMBS, push = 4f, speed = 5f),
+        "velvet" to Way(Move.LOOK, Face.IDLE, Debris.NONE, push = 0f, streaks = false),
+        "axis" to Way(Move.PUSH, Face.IDLE, Debris.NONE, push = 0f, streaks = false),
     )
 
     fun of(kind: String?): Way? = WAYS[kind]
@@ -222,7 +224,7 @@ object Blows {
         }
         if (wind < FELT || bits.size > 60) return
         SPECS[way.debris]?.let { spawn(bits, it, dt, wind, dir, box, random) }
-        spawn(bits, STREAK, dt, wind, dir, box, random)
+        if (way.streaks) spawn(bits, STREAK, dt, wind, dir, box, random)
     }
 
     private fun spawn(bits: MutableList<Bit>, s: Spec, dt: Float, wind: Float, dir: Int, box: Box, random: Random) {

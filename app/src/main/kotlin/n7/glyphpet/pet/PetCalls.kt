@@ -42,7 +42,7 @@ class Pose(val dx: Int = 0, val lift: Int = 0, val angle: Float = 0f, val glow: 
 object Rings {
 
     enum class Move { BUZZ, BOUNCE, SWAY, JUMP, PULSE, FLASH, SPIN, LEAN }
-    enum class Mark { RINGS, HANDSET, BELL, NOTES, LINES, BARS, PHONE, ORBIT, WAVE }
+    enum class Mark { RINGS, HANDSET, BELL, NOTES, LINES, BARS, PHONE, ORBIT, WAVE, ANTENNAE, SATELLITES }
 
     class Style(val move: Move, val mark: Mark)
 
@@ -69,6 +69,8 @@ object Rings {
         "radar" to Style(Move.SPIN, Mark.PHONE), "candle" to Style(Move.SWAY, Mark.PHONE), "cocoa" to Style(Move.JUMP, Mark.PHONE),
         "wisp" to Style(Move.LEAN, Mark.ORBIT), "sonar" to Style(Move.LEAN, Mark.PHONE), "scope" to Style(Move.FLASH, Mark.PHONE),
         "eclipse" to Style(Move.BUZZ, Mark.WAVE), "lumen" to Style(Move.BOUNCE, Mark.ORBIT), "shadowplay" to Style(Move.BOUNCE, Mark.WAVE), "meadow" to Style(Move.SWAY, Mark.WAVE), "xray" to Style(Move.JUMP, Mark.ORBIT), "pond" to Style(Move.JUMP, Mark.WAVE), "sunny" to Style(Move.PULSE, Mark.WAVE), "negcat" to Style(Move.FLASH, Mark.WAVE), "squid" to Style(Move.SPIN, Mark.WAVE), "kolobok" to Style(Move.LEAN, Mark.WAVE),
+        "velvet" to Style(Move.PULSE, Mark.ANTENNAE),
+        "axis" to Style(Move.SPIN, Mark.SATELLITES),
     )
 
     fun of(kind: String?): Style = STYLES[kind] ?: Style(Move.BUZZ, Mark.HANDSET)
@@ -151,6 +153,15 @@ object Rings {
                 val a = t / 180.0 + k * PI / 2
                 put(frame, (cx + (right - left + 4) / 2.0 * cos(a)).roundToInt(), (cy + (bottom - top + 4) / 2.0 * sin(a)).roundToInt(), bright * (0.4f + 0.6f * b))
             }
+            Mark.SATELLITES -> for (side in listOf(-1, 1)) {
+                val a = t / 240.0
+                glyph(frame, listOf("+o+", "ooo", "+o+"), 11 + (side * 10 * cos(a)).roundToInt(),
+                    11 + (side * 10 * sin(a)).roundToInt(), bright * (0.5f + 0.5f * b))
+            }
+            Mark.ANTENNAE -> for (side in listOf(-1, 1)) {
+                val dx = if (b > 0.5f) 3 else 2
+                glyph(frame, listOf("oo", "++"), cx + side * dx - (if (side < 0) 1 else 0), 1, bright * (0.4f + 0.6f * b))
+            }
             // A buzzing wave above it, shaking with each ring.
             Mark.WAVE -> for (x in maxOf(left - 1, cx - 4)..minOf(right + 1, cx + 4)) {
                 val y = above + 1 + (if (((x + t / 60) % 2).toInt() == 0) 0 else 1) * (if (b > 0.05f) 1 else 0)
@@ -163,7 +174,7 @@ object Rings {
 object Notices {
 
     enum class Move { PERK, TURN, HOP, WIGGLE, GLOW, NOD, BLINK, RISE }
-    enum class Mark { DOT, ENVELOPE, BUBBLE, PING, SPARKLE, ARROW, STAR, CHAT, HEART }
+    enum class Mark { DOT, ENVELOPE, BUBBLE, PING, SPARKLE, ARROW, STAR, CHAT, HEART, MOTH, HALO }
 
     class Style(val move: Move, val mark: Mark)
 
@@ -193,6 +204,8 @@ object Notices {
         "radar" to Style(Move.WIGGLE, Mark.STAR), "candle" to Style(Move.PERK, Mark.CHAT), "cocoa" to Style(Move.HOP, Mark.STAR),
         "wisp" to Style(Move.RISE, Mark.CHAT), "sonar" to Style(Move.HOP, Mark.CHAT), "scope" to Style(Move.TURN, Mark.CHAT),
         "eclipse" to Style(Move.PERK, Mark.HEART), "lumen" to Style(Move.TURN, Mark.HEART), "shadowplay" to Style(Move.HOP, Mark.HEART), "meadow" to Style(Move.WIGGLE, Mark.HEART), "xray" to Style(Move.GLOW, Mark.HEART), "pond" to Style(Move.NOD, Mark.CHAT), "sunny" to Style(Move.NOD, Mark.HEART), "negcat" to Style(Move.BLINK, Mark.CHAT), "squid" to Style(Move.BLINK, Mark.HEART), "kolobok" to Style(Move.RISE, Mark.HEART),
+        "velvet" to Style(Move.GLOW, Mark.MOTH),
+        "axis" to Style(Move.TURN, Mark.HALO),
     )
 
     fun of(kind: String?): Style = STYLES[kind] ?: Style(Move.PERK, Mark.DOT)
@@ -239,6 +252,8 @@ object Notices {
             }
             Mark.STAR -> glyph(frame, if ((t / 160) % 2 == 0L) listOf("o.o", ".o.", "o.o") else listOf(".o.", "ooo", ".o."), x - 1, y - 1, bright * 0.9f)
             Mark.CHAT -> glyph(frame, listOf("ooooo", "o+o+o", "ooooo", ".o..."), x - 2, y - 2, bright * 0.75f)
+            Mark.HALO -> glyph(frame, listOf(".ooo.", "o...o", ".ooo."), 10, (3 - 3 * p).roundToInt(), bright)
+            Mark.MOTH -> glyph(frame, if (t % 320 < 160) listOf("o.o", "ooo") else listOf("+o.o+", ".ooo."), 10, 0, bright)
             Mark.HEART -> glyph(frame, listOf("o.o", "ooo", ".o."), x - 1, y - 1 - ((t / 250) % 2).toInt(), bright * 0.85f)
         }
     }

@@ -387,6 +387,10 @@
     <string name="type_negcat_about">Every key a wave of light rolls over the sky; at 20 s it strobes like a party</string>
     <string name="type_squid_about">Every key a puff of ink; at 10 s it glows in the dark sea, at 20 s it throbs to the keys</string>
     <string name="type_kolobok_about">Every key it hops; at 10 s it rolls over hills, at 20 s it bounces high</string>
+    <string name="type_velvet_about">Each key moves the shuttle. A rose blooms on the silk and a gleam sweeps across it after a typing sprint</string>
+    <string name="game_axis_when">Hold the circle when Axis is full. Tilt the phone in a smooth circle to spin the top. Feel a tap on each full turn</string>
+    <string name="game_velvet_when">Hold the circle when Velvet is full. Watch the lanterns flash. When the wings open, repeat the pattern by leaning left and right</string>
+    <string name="type_axis_about">Each key boosts the racer. A city rises beyond the hills, then neon arches span the road. Type faster for twin jets</string>
 
     <!-- Home-screen widgets -->
     <string name="widget_name">Glyph Pet</string>
